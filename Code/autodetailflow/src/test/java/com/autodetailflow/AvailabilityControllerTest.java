@@ -6,6 +6,7 @@ import com.autodetailflow.model.Appointment;
 import com.autodetailflow.model.DetailingPackage;
 import com.autodetailflow.service.AppointmentService;
 import com.autodetailflow.service.AvailabilityService;
+import com.autodetailflow.dao.InMemoryAppointmentDAO;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,7 +27,7 @@ public class AvailabilityControllerTest {
     private void setup() {
         availabilityService = new AvailabilityService();
         appointmentService =
-                new AppointmentService(availabilityService);
+                new AppointmentService(new InMemoryAppointmentDAO(), availabilityService);
 
         controller = new AvailabilityController(
                 availabilityService,

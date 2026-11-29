@@ -364,6 +364,46 @@ public class AppointmentController {
         }
     }
 
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<?> cancelAppointment(@PathVariable int id) {
+        return appointmentAction(() -> appointmentService.cancelAppointment(id));
+    }
+
+    @PatchMapping("/{id}/complete")
+    public ResponseEntity<?> completeAppointment(@PathVariable int id) {
+        return appointmentAction(() -> appointmentService.completeAppointment(id));
+    }
+
+    @PatchMapping("/{id}/reschedule")
+    public ResponseEntity<?> rescheduleAppointment(@PathVariable int id, @RequestBody BookingRequest request) {
+        return appointmentAction(() -> appointmentService.rescheduleAppointment(id,
+                request.getAppointmentDateTime(), request.getServiceAddress()));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteAppointment(@PathVariable int id) {
+        try {
+            appointmentService.deleteAppointment(id);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException error) {
+            return appointmentError(error);
+        }
+    }
+
+    private ResponseEntity<?> appointmentAction(java.util.function.Supplier<Appointment> action) {
+        try {
+            return ResponseEntity.ok(action.get());
+        } catch (IllegalArgumentException error) {
+            return appointmentError(error);
+        }
+    }
+
+    private ResponseEntity<?> appointmentError(IllegalArgumentException error) {
+        return ResponseEntity.status("Appointment not found".equals(error.getMessage())
+                ? HttpStatus.NOT_FOUND : HttpStatus.BAD_REQUEST)
+                .body(Map.of("message", error.getMessage()));
+    }
+
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
     }
