@@ -318,6 +318,16 @@
         .secondary-button:hover {
             background: #334155;
         }
+        .reschedule-dialog {
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 24px;
+            width: min(420px, 85vw);
+        }
+        .reschedule-dialog::backdrop { background: rgba(0,0,0,.4); }
+        .reschedule-dialog .field { margin-bottom: 14px; }
+        .reschedule-dialog h2 { color: #243447; margin-top: 0; }
+        .reschedule-dialog .error-message { padding: 10px; border-radius: 6px; }
     </style>
 </head>
 
@@ -459,9 +469,34 @@
 
 </div>
 
+<dialog id="rescheduleDialog" class="reschedule-dialog" aria-labelledby="rescheduleHeading">
+    <h2 id="rescheduleHeading">Reschedule Appointment</h2>
+    <form id="rescheduleForm">
+        <div class="field">
+            <label for="rescheduleDate">New date</label>
+            <input type="date" id="rescheduleDate" required>
+        </div>
+        <div class="field">
+            <label for="rescheduleTime">New start time</label>
+            <input type="time" id="rescheduleTime" min="09:00" max="17:00" required>
+        </div>
+        <div class="field">
+            <label for="rescheduleAddress">Service address</label>
+            <input type="text" id="rescheduleAddress" required>
+        </div>
+        <p id="rescheduleNote" class="availability-note"></p>
+        <p id="rescheduleError" class="error-message" role="alert" hidden></p>
+        <div class="actions">
+            <button id="saveReschedule" type="submit">Save Changes</button>
+            <button id="closeReschedule" type="button" class="secondary-button">Close</button>
+        </div>
+    </form>
+</dialog>
+
 <script>
     let allAppointments = [];
     let currentView = "requests";
+    let rescheduleId = null;
 
     function escapeHTML(value) {
         return String(value ?? "").replace(
@@ -678,11 +713,9 @@
     }
 
     async function updateAppointment(id, action, buttons) {
-        if (action === "decline" &&
-                !confirm(
-                    "Are you sure you want to decline appointment #" +
-                    id + "?"
-                )) {
+        if (["decline", "cancel", "complete"].includes(action) &&
+                !confirm("Are you sure you want to " + action +
+                    " appointment #" + id + "?")) {
             return;
         }
 
@@ -707,6 +740,8 @@
 
             showNotification(
                 result.message ||
+                ({ cancel: "Appointment cancelled successfully.",
+                   complete: "Appointment completed successfully." })[action] ||
                 "Appointment updated successfully",
                 false
             );
@@ -835,12 +870,99 @@
 
             actionCell.appendChild(actions);
 
+        } else if (isConfirmed(appointment)) {
+            const actions = document.createElement("div");
+            actions.className = "actions";
+            const buttons = [];
+            const options = [
+                ["Cancel", "decline-button", "cancel"],
+                ["Complete", "confirm-button", "complete"],
+                ["Reschedule", "secondary-button", "reschedule"]
+            ];
+            options.forEach(([label, style, action]) => {
+                const button = document.createElement("button");
+                button.textContent = label;
+                button.className = style;
+                button.addEventListener("click", () => {
+                    if (action === "reschedule") {
+                        openReschedule(appointment);
+                    } else {
+                        updateAppointment(appointment.appointmentId, action, buttons);
+                    }
+                });
+                buttons.push(button);
+                actions.appendChild(button);
+            });
+            actionCell.appendChild(actions);
         } else {
             actionCell.textContent = "Reviewed";
         }
 
         return row;
     }
+
+    // Open the edit form using the existing appointment details.
+    function openReschedule(appointment) {
+        const dialog = document.getElementById("rescheduleDialog");
+        const dateTime = String(appointment.appointmentDateTime || "");
+        rescheduleId = appointment.appointmentId;
+        const date = document.getElementById("rescheduleDate");
+        date.min = localDateString(new Date());
+        date.value = dateTime.slice(0, 10);
+        document.getElementById("rescheduleTime").value = dateTime.slice(11, 16);
+        document.getElementById("rescheduleAddress").value = appointment.serviceAddress || "";
+        document.getElementById("rescheduleNote").textContent =
+            "Appointment #" + rescheduleId + " — " +
+            formatDuration(appointment.detailingPackage?.packageDuration) +
+            ". Business hours: 9 AM to 5 PM. The server checks availability.";
+        document.getElementById("rescheduleError").hidden = true;
+        dialog.showModal();
+    }
+
+    async function saveReschedule(event) {
+        event.preventDefault();
+        const save = document.getElementById("saveReschedule");
+        const close = document.getElementById("closeReschedule");
+        const errorBox = document.getElementById("rescheduleError");
+        const dialog = document.getElementById("rescheduleDialog");
+        const date = document.getElementById("rescheduleDate").value;
+        const time = document.getElementById("rescheduleTime").value;
+        const address = document.getElementById("rescheduleAddress").value.trim();
+        errorBox.hidden = true;
+        if (!address) {
+            errorBox.textContent = "Service address is required.";
+            errorBox.hidden = false;
+            return;
+        }
+        save.disabled = close.disabled = true;
+        try {
+            const response = await fetch("/api/appointments/" + rescheduleId + "/reschedule", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ appointmentDateTime: date + "T" + time + ":00", serviceAddress: address })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(result.message || result.error || "Unable to reschedule appointment.");
+            }
+            dialog.close();
+            showNotification("Appointment rescheduled successfully.", false);
+            await loadAppointments();
+        } catch (error) {
+            errorBox.textContent = error.message;
+            errorBox.hidden = false;
+        } finally {
+            save.disabled = close.disabled = false;
+        }
+    }
+
+    document.getElementById("rescheduleForm").addEventListener("submit", saveReschedule);
+    document.getElementById("closeReschedule").addEventListener("click", () => {
+        document.getElementById("rescheduleDialog").close();
+    });
+    document.getElementById("rescheduleDialog").addEventListener("cancel", event => {
+        if (document.getElementById("saveReschedule").disabled) event.preventDefault();
+    });
 
     function displayAppointments() {
         updateCounts();
