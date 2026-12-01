@@ -1,4 +1,3 @@
-
 package com.autodetailflow;
 
 import com.autodetailflow.controller.AppointmentController;
@@ -236,6 +235,7 @@ public class AppointmentControllerTest {
         Appointment appointment = response.getBody().get(0);
 
         assertEquals("Pending", appointment.getStatus());
+
         assertEquals(
                 futureDate(11),
                 appointment.getAppointmentDateTime()
@@ -470,10 +470,12 @@ public class AppointmentControllerTest {
         );
 
         assertEquals(2, appointmentService.getAllAppointments().size());
+
         assertEquals(
                 "Declined",
                 appointmentService.getAppointmentById(1).getStatus()
         );
+
         assertEquals(
                 "Pending",
                 appointmentService.getAppointmentById(2).getStatus()
@@ -542,6 +544,8 @@ public class AppointmentControllerTest {
         BookingRequest request =
                 createBookingRequest(futureDate(11));
 
+        request.setMake("Chevrolet");
+        request.setModel("Camaro");
         request.setType("Coupe");
         request.setPackageId(4);
 
@@ -549,7 +553,12 @@ public class AppointmentControllerTest {
                 controller.createAppointment(request);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertEquals(279.00, (Double) response.getBody().get("price"), 0.001);
+
+        assertEquals(
+                279.00,
+                (Double) response.getBody().get("price"),
+                0.001
+        );
     }
 
     // Test 24: Small SUV receives correct pricing
@@ -561,6 +570,8 @@ public class AppointmentControllerTest {
         BookingRequest request =
                 createBookingRequest(futureDate(11));
 
+        request.setMake("Toyota");
+        request.setModel("RAV4");
         request.setType("Small SUV");
         request.setPackageId(4);
 
@@ -568,7 +579,12 @@ public class AppointmentControllerTest {
                 controller.createAppointment(request);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertEquals(289.00, (Double) response.getBody().get("price"), 0.001);
+
+        assertEquals(
+                289.00,
+                (Double) response.getBody().get("price"),
+                0.001
+        );
     }
 
     // Test 25: Truck receives large SUV pricing
@@ -580,6 +596,8 @@ public class AppointmentControllerTest {
         BookingRequest request =
                 createBookingRequest(futureDate(11));
 
+        request.setMake("Ford");
+        request.setModel("F-150");
         request.setType("Truck");
         request.setPackageId(4);
 
@@ -587,7 +605,12 @@ public class AppointmentControllerTest {
                 controller.createAppointment(request);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertEquals(319.00, (Double) response.getBody().get("price"), 0.001);
+
+        assertEquals(
+                319.00,
+                (Double) response.getBody().get("price"),
+                0.001
+        );
     }
 
     // Test 26: Van receives minivan pricing
@@ -599,6 +622,8 @@ public class AppointmentControllerTest {
         BookingRequest request =
                 createBookingRequest(futureDate(11));
 
+        request.setMake("Honda");
+        request.setModel("Odyssey");
         request.setType("Van");
         request.setPackageId(4);
 
@@ -606,7 +631,12 @@ public class AppointmentControllerTest {
                 controller.createAppointment(request);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertEquals(349.00, (Double) response.getBody().get("price"), 0.001);
+
+        assertEquals(
+                349.00,
+                (Double) response.getBody().get("price"),
+                0.001
+        );
     }
 
     // Test 27: Ceramic package lasts four hours
@@ -654,6 +684,8 @@ public class AppointmentControllerTest {
                 createBookingRequest(futureDate(9));
 
         request.setPackageId(1);
+        request.setMake("Honda");
+        request.setModel("Odyssey");
         request.setType("Van");
 
         ResponseEntity<Map<String, Object>> response =
@@ -737,5 +769,142 @@ public class AppointmentControllerTest {
         );
 
         assertEquals(2, appointmentService.getAllAppointments().size());
+    }
+
+    // Test 33: Reject incorrect Camaro classification
+    @Test
+    public void testIncorrectCamaroTypeRejected() {
+
+        AppointmentController controller = createController();
+
+        BookingRequest request =
+                createBookingRequest(futureDate(11));
+
+        request.setMake("Chevrolet");
+        request.setModel("Camaro");
+        request.setType("Large SUV");
+
+        ResponseEntity<Map<String, Object>> response =
+                controller.createAppointment(request);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+
+        assertTrue(
+                ((String) response.getBody().get("message"))
+                        .contains("Incorrect vehicle type")
+        );
+
+        assertTrue(appointmentService.getAllAppointments().isEmpty());
+    }
+
+    // Test 34: Reject incorrect Bronco classification
+    @Test
+    public void testIncorrectBroncoTypeRejected() {
+
+        AppointmentController controller = createController();
+
+        BookingRequest request =
+                createBookingRequest(futureDate(11));
+
+        request.setMake("Ford");
+        request.setModel("Bronco");
+        request.setYear(2024);
+        request.setType("Sedan");
+
+        ResponseEntity<Map<String, Object>> response =
+                controller.createAppointment(request);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+
+        assertTrue(
+                ((String) response.getBody().get("message"))
+                        .contains("Incorrect vehicle type")
+        );
+
+        assertTrue(appointmentService.getAllAppointments().isEmpty());
+    }
+
+    // Test 35: Accept correct Bronco classification
+    @Test
+    public void testCorrectBroncoTypeAccepted() {
+
+        AppointmentController controller = createController();
+
+        BookingRequest request =
+                createBookingRequest(futureDate(11));
+
+        request.setMake("Ford");
+        request.setModel("Bronco");
+        request.setYear(2024);
+        request.setType("Large SUV");
+
+        ResponseEntity<Map<String, Object>> response =
+                controller.createAppointment(request);
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+
+        assertEquals(
+                199.00,
+                (Double) response.getBody().get("price"),
+                0.001
+        );
+
+        assertEquals(1, appointmentService.getAllAppointments().size());
+    }
+
+    // Test 36: Allow manual classification for unlisted vehicles
+    @Test
+    public void testUnlistedModelAccepted() {
+
+        AppointmentController controller = createController();
+
+        BookingRequest request =
+                createBookingRequest(futureDate(11));
+
+        request.setMake("Ford");
+        request.setModel("Unlisted Model");
+        request.setType("Truck");
+
+        ResponseEntity<Map<String, Object>> response =
+                controller.createAppointment(request);
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+
+        assertEquals(
+                199.00,
+                (Double) response.getBody().get("price"),
+                0.001
+        );
+
+        assertEquals(1, appointmentService.getAllAppointments().size());
+    }
+
+    // Test 37: Vehicle classification ignores capitalization
+    // and unnecessary spaces
+    @Test
+    public void testVehicleClassificationIgnoresCase() {
+
+        AppointmentController controller = createController();
+
+        BookingRequest request =
+                createBookingRequest(futureDate(11));
+
+        request.setMake(" ford ");
+        request.setModel(" bronco ");
+        request.setYear(2024);
+        request.setType("large suv");
+
+        ResponseEntity<Map<String, Object>> response =
+                controller.createAppointment(request);
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+
+        assertEquals(
+                199.00,
+                (Double) response.getBody().get("price"),
+                0.001
+        );
+
+        assertEquals(1, appointmentService.getAllAppointments().size());
     }
 }

@@ -1,31 +1,41 @@
-
 package com.autodetailflow.service;
 
 import com.autodetailflow.model.Appointment;
+import com.autodetailflow.model.BlockedTime;
+import com.autodetailflow.repository.BlockedTimeRepository;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AvailabilityService {
 
-    // Stores time periods blocked by employees.
+    private final BlockedTimeRepository blockedTimeRepository;
+
+    // In-memory storage for existing unit tests.
     private final List<BlockedTime> blockedTimes = new ArrayList<>();
 
-    // Represents a blocked period of time.
-    private static class BlockedTime {
-        private final LocalDateTime start;
-        private final LocalDateTime end;
+    // Constructor for unit tests.
+    public AvailabilityService() {
+        this.blockedTimeRepository = null;
+    }
 
-        public BlockedTime(LocalDateTime start, LocalDateTime end) {
-            this.start = start;
-            this.end = end;
-        }
+    // Constructor for database storage.
+    @Autowired
+    public AvailabilityService(
+            BlockedTimeRepository blockedTimeRepository) {
+
+        this.blockedTimeRepository = blockedTimeRepository;
     }
 
     // Checks whether an appointment should block a time slot.
     public boolean blocksAvailability(String status) {
+
         if (status == null) {
             return false;
         }
@@ -53,6 +63,7 @@ public class AvailabilityService {
     }
 
     // Adds an unavailable time period.
+    @Transactional
     public synchronized void blockTime(
             LocalDateTime start,
             LocalDateTime end) {
@@ -63,17 +74,50 @@ public class AvailabilityService {
             );
         }
 
+        // Save blocked time permanently in the database.
+        if (blockedTimeRepository != null) {
+
+            if (!blockedTimeRepository.existsByStartAndEnd(
+                    start, end)) {
+
+                blockedTimeRepository.save(
+                        new BlockedTime(start, end)
+                );
+            }
+
+            return;
+        }
+
+        // In-memory storage for unit tests.
+        for (BlockedTime block : blockedTimes) {
+
+            if (block.getStart().equals(start)
+                    && block.getEnd().equals(end)) {
+                return;
+            }
+        }
+
         blockedTimes.add(new BlockedTime(start, end));
     }
 
     // Removes a previously blocked time period.
+    @Transactional
     public synchronized boolean unblockTime(
             LocalDateTime start,
             LocalDateTime end) {
 
+        // Remove blocked time permanently from the database.
+        if (blockedTimeRepository != null) {
+
+            return blockedTimeRepository.deleteByStartAndEnd(
+                    start, end
+            ) > 0;
+        }
+
+        // In-memory removal for unit tests.
         return blockedTimes.removeIf(block ->
-                block.start.equals(start)
-                        && block.end.equals(end)
+                block.getStart().equals(start)
+                        && block.getEnd().equals(end)
         );
     }
 
@@ -83,6 +127,7 @@ public class AvailabilityService {
             int durationMinutes) {
 
         if (requestedStart == null || durationMinutes <= 0) {
+
             throw new IllegalArgumentException(
                     "Invalid requested appointment time"
             );
@@ -91,9 +136,22 @@ public class AvailabilityService {
         LocalDateTime requestedEnd =
                 requestedStart.plusMinutes(durationMinutes);
 
+        // Check permanently stored blocked times.
+        if (blockedTimeRepository != null) {
+
+            return blockedTimeRepository
+                    .existsByStartLessThanAndEndGreaterThan(
+                            requestedEnd,
+                            requestedStart
+                    );
+        }
+
+        // Check in-memory blocked times for unit tests.
         for (BlockedTime block : blockedTimes) {
-            if (requestedStart.isBefore(block.end)
-                    && requestedEnd.isAfter(block.start)) {
+
+            if (requestedStart.isBefore(block.getEnd())
+                    && requestedEnd.isAfter(block.getStart())) {
+
                 return true;
             }
         }
@@ -113,6 +171,7 @@ public class AvailabilityService {
 
         if (durationMinutes <= 0
                 || existingStarts.size() != existingDurations.size()) {
+
             throw new IllegalArgumentException(
                     "Invalid appointment data"
             );
@@ -127,6 +186,7 @@ public class AvailabilityService {
 
             // Check existing appointments.
             for (int i = 0; i < existingStarts.size(); i++) {
+
                 if (!isTimeAvailable(
                         currentTime,
                         durationMinutes,
@@ -139,7 +199,9 @@ public class AvailabilityService {
             }
 
             // Check employee-blocked periods.
-            if (available && isBlocked(currentTime, durationMinutes)) {
+            if (available && isBlocked(
+                    currentTime, durationMinutes)) {
+
                 available = false;
             }
 

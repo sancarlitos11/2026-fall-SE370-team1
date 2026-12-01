@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,7 +18,7 @@
             margin: auto;
         }
 
-        h1 {
+        h1, h2 {
             color: #243447;
         }
 
@@ -62,12 +61,20 @@
             background-color: #185c40;
         }
 
-        .decline-button {
+        .decline-button, .cancel-button {
             background-color: #c0392b;
         }
 
-        .decline-button:hover {
+        .decline-button:hover, .cancel-button:hover {
             background-color: #922b21;
+        }
+
+        .edit-button {
+            background-color: #2563eb;
+        }
+
+        .edit-button:hover {
+            background-color: #1d4ed8;
         }
 
         .actions {
@@ -116,6 +123,45 @@
             padding: 2px 7px;
             margin-left: 5px;
             font-size: 12px;
+        }
+
+        .search-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .search-field {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .search-field label {
+            display: block;
+            font-weight: bold;
+            color: #243447;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .search-field input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .search-field input:focus {
+            outline: 2px solid #237a57;
+            border-color: #237a57;
+        }
+
+        .search-container button {
+            align-self: flex-end;
         }
 
         .table-container {
@@ -242,7 +288,6 @@
         }
 
         .availability-panel h2 {
-            color: #243447;
             margin-top: 0;
         }
 
@@ -257,6 +302,7 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
+            min-width: 0;
         }
 
         .field label {
@@ -265,16 +311,24 @@
             font-size: 14px;
         }
 
-        .field input, .field select {
+        .field input,
+        .field select,
+        .field textarea {
             padding: 9px;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
             font: inherit;
             background-color: white;
+            box-sizing: border-box;
+            max-width: 100%;
         }
 
         .field select {
             cursor: pointer;
+        }
+
+        .field textarea {
+            resize: vertical;
         }
 
         .blocked-slots {
@@ -318,10 +372,470 @@
         .secondary-button:hover {
             background: #334155;
         }
+
+        .edit-dialog {
+            border: none;
+            border-radius: 12px;
+            padding: 24px;
+            width: 720px;
+            max-width: calc(100% - 24px);
+            max-height: 90vh;
+            box-sizing: border-box;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .edit-dialog::backdrop {
+            background: rgba(15, 23, 42, 0.65);
+        }
+
+        .edit-dialog h2 {
+            margin-top: 0;
+        }
+
+        .edit-section {
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .edit-section h3 {
+            color: #243447;
+            font-size: 16px;
+            margin: 0 0 15px;
+        }
+
+        .edit-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .edit-footer {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .edit-price-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .edit-price-box strong {
+            color: #237a57;
+        }
+
+        .edit-error {
+            display: none;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .edit-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .edit-dialog {
+                padding: 18px;
+            }
+
+            .edit-footer button {
+                flex: 1;
+            }
+        }
+        /* Appointment Calendar */
+
+.calendar-panel {
+    background: white;
+    border-radius: 10px;
+    padding: 22px;
+    margin: 28px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.calendar-panel h2 {
+    margin-top: 0;
+}
+
+.calendar-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.calendar-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.calendar-view-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+.calendar-view-button {
+    background-color: #e5e7eb;
+    color: #243447;
+    font-weight: bold;
+}
+
+.calendar-view-button:hover {
+    background-color: #d1d5db;
+}
+
+.calendar-view-button.active {
+    background-color: #237a57;
+    color: white;
+}
+
+.calendar-heading {
+    color: #243447;
+    font-size: 20px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.calendar-content {
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    min-height: 300px;
+    overflow-x: auto;
+}
+
+.calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 15px 0;
+    font-size: 13px;
+}
+
+.calendar-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.calendar-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.calendar-color-confirmed {
+    background-color: #237a57;
+}
+
+.calendar-color-pending {
+    background-color: #d97706;
+}
+
+.calendar-color-blocked {
+    background-color: #64748b;
+}
+
+.calendar-event {
+    border-radius: 5px;
+    padding: 8px;
+    margin: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.calendar-event.confirmed,
+.calendar-event.scheduled {
+    background-color: #d4edda;
+    color: #155724;
+    border-left: 4px solid #237a57;
+}
+
+.calendar-event.pending {
+    background-color: #fff3cd;
+    color: #856404;
+    border-left: 4px solid #d97706;
+}
+
+.calendar-event.blocked {
+    background-color: #e2e8f0;
+    color: #475569;
+    border-left: 4px solid #64748b;
+}
+
+.calendar-empty {
+    padding: 30px;
+    text-align: center;
+    color: #64748b;
+}
+
+@media (max-width: 600px) {
+
+    .calendar-panel {
+        padding: 15px;
+    }
+
+    .calendar-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .calendar-view-buttons button {
+        flex: 1;
+    }
+
+    .calendar-heading {
+        font-size: 17px;
+    }
+}
+/* Visual Day Calendar */
+
+.day-calendar {
+    display: grid;
+    grid-template-columns: 80px minmax(220px, 1fr);
+    padding: 15px 10px 25px;
+}
+
+.day-time-labels {
+    position: relative;
+    height: 480px;
+}
+
+.day-time-label {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    font-size: 13px;
+    color: #64748b;
+    transform: translateY(-50%);
+}
+
+.day-timeline {
+    position: relative;
+    height: 480px;
+    border-left: 1px solid #d1d5db;
+    background-color: #ffffff;
+}
+
+.day-hour-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid #e5e7eb;
+}
+
+.day-appointment {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    margin: 0;
+    padding: 10px;
+    box-sizing: border-box;
+    overflow: auto;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.day-appointment strong {
+    display: block;
+    font-size: 14px;
+}
+
+.day-appointment.confirmed,
+.day-appointment.scheduled {
+    background-color: #d4edda;
+    color: #155724;
+    border-left: 5px solid #237a57;
+}
+
+.day-appointment.pending {
+    background-color: #fff3cd;
+    color: #856404;
+    border-left: 5px solid #d97706;
+}
+
+.day-calendar-empty {
+    position: absolute;
+    top: 45%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+
+    .day-calendar {
+        grid-template-columns: 60px minmax(200px, 1fr);
+    }
+
+    .day-time-label {
+        font-size: 11px;
+    }
+
+    .day-appointment {
+        padding: 6px;
+        font-size: 12px;
+    }
+}
+/* Visual Week Calendar */
+
+.week-calendar {
+    display: grid;
+    grid-template-columns: 80px repeat(7, minmax(130px, 1fr));
+    min-width: 990px;
+    padding: 15px 10px 25px;
+}
+
+.week-corner {
+    height: 55px;
+}
+
+.week-day-header {
+    height: 55px;
+    text-align: center;
+    color: #243447;
+    font-size: 13px;
+    font-weight: bold;
+    box-sizing: border-box;
+    padding: 8px 4px;
+    border-left: 1px solid #e5e7eb;
+}
+
+.week-day-header.today {
+    background-color: #e8f5ee;
+    color: #237a57;
+    border-radius: 5px 5px 0 0;
+}
+
+.week-day-name {
+    font-size: 13px;
+}
+
+.week-day-number {
+    font-size: 18px;
+    margin-top: 4px;
+}
+
+.week-time-labels {
+    position: relative;
+    height: 480px;
+}
+
+.week-time-label {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    font-size: 12px;
+    color: #64748b;
+    transform: translateY(-50%);
+}
+
+.week-day-column {
+    position: relative;
+    height: 480px;
+    border-left: 1px solid #d1d5db;
+    background-color: white;
+}
+
+.week-day-column.today {
+    background-color: #f5fbf7;
+}
+
+.week-hour-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid #e5e7eb;
+}
+
+.week-appointment {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    padding: 6px;
+    margin: 0;
+    border-radius: 5px;
+    box-sizing: border-box;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.week-appointment strong {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.week-appointment.confirmed,
+.week-appointment.scheduled {
+    background-color: #d4edda;
+    color: #155724;
+    border-left: 4px solid #237a57;
+}
+
+.week-appointment.pending {
+    background-color: #fff3cd;
+    color: #856404;
+    border-left: 4px solid #d97706;
+}
+
+.week-appointment-time {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.week-appointment-service {
+    margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+
+    .week-calendar {
+        grid-template-columns: 60px repeat(7, minmax(115px, 1fr));
+        min-width: 865px;
+    }
+
+    .week-time-label {
+        font-size: 11px;
+    }
+
+    .week-appointment {
+        padding: 4px;
+        font-size: 10px;
+    }
+}
     </style>
 </head>
 
 <body>
+
 <div class="container">
 
     <h1>AutoDetail Flow</h1>
@@ -329,7 +843,10 @@
 
     <div class="toolbar">
         <h2>Customer Appointments</h2>
-        <button onclick="loadAppointments()">Refresh Appointments</button>
+
+        <button onclick="loadAppointments()">
+            Refresh Appointments
+        </button>
     </div>
 
     <div id="notification"
@@ -369,9 +886,33 @@
         Review pending appointment requests and confirm or decline them.
     </p>
 
-    <p id="appointmentSummary" class="summary"></p>
+    <div class="search-container">
+
+        <div class="search-field">
+            <label for="appointmentSearch">
+                Search Appointments
+            </label>
+
+            <input type="search"
+                   id="appointmentSearch"
+                   placeholder="Search customer, phone, vehicle, service..."
+                   oninput="displayAppointments()">
+        </div>
+
+        <button type="button"
+                class="secondary-button"
+                onclick="clearSearch()">
+            Clear Search
+        </button>
+
+    </div>
+
+    <p id="appointmentSummary"
+       class="summary"
+       aria-live="polite"></p>
 
     <div class="table-container">
+
         <table>
             <thead>
                 <tr>
@@ -395,8 +936,101 @@
                 </tr>
             </tbody>
         </table>
+
+    </div>
+<!-- Appointment Calendar -->
+
+<section class="calendar-panel">
+
+    <h2>Appointment Calendar</h2>
+
+    <div class="calendar-toolbar">
+
+        <div class="calendar-navigation">
+
+            <button type="button"
+                    onclick="navigateCalendar(-1)">
+                Previous
+            </button>
+
+            <button type="button"
+                    onclick="goToToday()">
+                Today
+            </button>
+
+            <button type="button"
+                    onclick="navigateCalendar(1)">
+                Next
+            </button>
+
+        </div>
+
+        <div class="calendar-view-buttons">
+
+            <button type="button"
+                    id="calendarDayButton"
+                    class="calendar-view-button"
+                    onclick="changeCalendarView('day')">
+                Day
+            </button>
+
+            <button type="button"
+                    id="calendarWeekButton"
+                    class="calendar-view-button active"
+                    onclick="changeCalendarView('week')">
+                Week
+            </button>
+
+            <button type="button"
+                    id="calendarMonthButton"
+                    class="calendar-view-button"
+                    onclick="changeCalendarView('month')">
+                Month
+            </button>
+
+        </div>
+
     </div>
 
+    <div id="calendarHeading"
+         class="calendar-heading">
+        Appointment Calendar
+    </div>
+
+    <div class="calendar-legend">
+
+        <div class="calendar-legend-item">
+
+            <span class="calendar-color calendar-color-confirmed">
+            </span>
+
+            Confirmed
+
+        </div>
+
+        <div class="calendar-legend-item">
+
+            <span class="calendar-color calendar-color-pending">
+            </span>
+
+            Pending
+
+        </div>
+
+    </div>
+
+    <div id="calendarContent"
+         class="calendar-content">
+
+        <div class="calendar-empty">
+            Loading calendar...
+        </div>
+
+    </div>
+
+</section>
+
+<!-- End Appointment Calendar -->
     <section class="availability-panel"
              aria-labelledby="availabilityHeading">
 
@@ -459,11 +1093,203 @@
 
 </div>
 
+<!-- Appointment editing form -->
+
+<dialog id="editDialog"
+        class="edit-dialog"
+        aria-labelledby="editHeading">
+
+    <h2 id="editHeading">Edit Appointment</h2>
+
+    <p id="editAppointmentInfo" class="summary"></p>
+
+    <form id="editForm">
+
+        <section class="edit-section">
+
+            <h3>Customer Information</h3>
+
+            <div class="edit-grid">
+
+                <div class="field full-width">
+                    <label for="editName">Customer Name</label>
+                    <input type="text" id="editName" required>
+                </div>
+
+                <div class="field">
+                    <label for="editEmail">Email</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+
+                <div class="field">
+                    <label for="editPhone">Phone Number</label>
+                    <input type="tel" id="editPhone" required>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="edit-section">
+
+            <h3>Vehicle Information</h3>
+
+            <div class="edit-grid">
+
+                <div class="field">
+                    <label for="editYear">Year</label>
+                    <input type="number" id="editYear"
+                           min="1900" required>
+                </div>
+
+                <div class="field">
+                    <label for="editMake">Make</label>
+                    <input type="text" id="editMake" required>
+                </div>
+
+                <div class="field">
+                    <label for="editModel">Model</label>
+                    <input type="text" id="editModel" required>
+                </div>
+
+                <div class="field">
+                    <label for="editType">Vehicle Type</label>
+
+                    <select id="editType" required>
+                        <option value="Coupe">Coupe</option>
+                        <option value="Sedan">Sedan</option>
+                        <option value="Small SUV">Small SUV</option>
+                        <option value="Large SUV">Large SUV</option>
+                        <option value="Truck">Truck</option>
+                        <option value="Van">Van</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <p class="availability-note">
+                Vehicle classification must match the selected make and model.
+            </p>
+
+        </section>
+
+        <section class="edit-section">
+
+            <h3>Service Information</h3>
+
+            <div class="edit-grid">
+
+                <div class="field full-width">
+                    <label for="editPackage">Detailing Package</label>
+                    <select id="editPackage" required></select>
+                </div>
+
+                <div class="field full-width">
+                    <label for="editAddress">Service Address</label>
+                    <textarea id="editAddress" rows="3" required></textarea>
+                </div>
+
+            </div>
+
+            <div class="edit-price-box">
+
+                <div>
+                    <strong>Original Booked Price:</strong>
+                    <span id="editOriginalPrice"></span>
+                </div>
+
+                <p>
+                    <strong>Estimated Updated Price:</strong>
+                    <span id="editUpdatedPrice"></span>
+                </p>
+
+                <div>
+                    <strong>Service Duration:</strong>
+                    <span id="editDuration"></span>
+                </div>
+
+            </div>
+
+            <p class="availability-note">
+                The original booked price is preserved unless the package
+                or vehicle type changes. Final pricing is validated by the server.
+            </p>
+
+        </section>
+
+        <section class="edit-section">
+
+            <h3>Appointment Schedule</h3>
+
+            <div class="edit-grid">
+
+                <div class="field">
+                    <label for="editDate">Date</label>
+                    <input type="date" id="editDate" required>
+                </div>
+
+                <div class="field">
+                    <label for="editTime">Start Time</label>
+                    <input type="time" id="editTime" step="60" required>
+                </div>
+
+            </div>
+
+            <p class="availability-note">
+                Business hours are 9 AM to 5 PM.
+                The server will reject schedule changes that overlap
+                another appointment or a blocked time.
+            </p>
+
+        </section>
+
+        <div id="editError" class="edit-error" role="alert"></div>
+
+        <div class="edit-footer">
+
+            <button type="button"
+                    id="cancelEditButton"
+                    class="secondary-button"
+                    onclick="closeEditDialog()">
+                Cancel
+            </button>
+
+            <button type="submit" id="saveEditButton">
+                Save Changes
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
 <script>
+
     let allAppointments = [];
     let currentView = "requests";
+    let appointmentsLoading = false;
+    let appointmentLoadError = false;
+
+    let editingAppointment = null;
+    let availablePackages = [];
+    let editSaving = false;
+    let editOpening = false;
+
+    // Package pricing used for the editing preview.
+    // The backend remains responsible for final pricing.
+
+    const packagePrices = {
+        1: [199, 209, 229, -1],
+        2: [179, 189, 199, 229],
+        3: [129, 139, 149, 159],
+        4: [279, 289, 319, 349],
+        5: [199, 209, 229, 249],
+        6: [169, 179, 189, 219]
+    };
 
     function escapeHTML(value) {
+
         return String(value ?? "").replace(
             /[&<>"']/g,
             character => ({
@@ -477,12 +1303,14 @@
     }
 
     function getAppointmentDate(appointment) {
+
         return appointment.appointmentDateTime
             ? new Date(appointment.appointmentDateTime)
             : new Date(NaN);
     }
 
     function formatDate(dateTime) {
+
         const date = new Date(dateTime);
 
         if (isNaN(date.getTime())) {
@@ -497,6 +1325,7 @@
     }
 
     function formatTime(dateTime) {
+
         const date = new Date(dateTime);
 
         if (isNaN(date.getTime())) {
@@ -510,9 +1339,10 @@
     }
 
     function formatPrice(price) {
+
         if (price === null ||
-                price === undefined ||
-                price === "") {
+            price === undefined ||
+            price === "") {
             return "Price unavailable";
         }
 
@@ -524,10 +1354,11 @@
     }
 
     function formatDuration(minutes) {
+
         const totalMinutes = Number(minutes);
 
         if (!Number.isFinite(totalMinutes) ||
-                totalMinutes <= 0) {
+            totalMinutes <= 0) {
             return "Duration unavailable";
         }
 
@@ -546,6 +1377,7 @@
     }
 
     function showNotification(message, isError) {
+
         const notification =
             document.getElementById("notification");
 
@@ -559,12 +1391,15 @@
     }
 
     function changeView(view) {
+
         currentView = view;
+
         updateTabs();
         displayAppointments();
     }
 
     function updateTabs() {
+
         const tabs = {
             requests: document.getElementById("requestsTab"),
             upcoming: document.getElementById("upcomingTab"),
@@ -572,6 +1407,7 @@
         };
 
         Object.keys(tabs).forEach(view => {
+
             const selected = view === currentView;
 
             tabs[view].classList.toggle("active", selected);
@@ -586,29 +1422,56 @@
             document.getElementById("viewDescription");
 
         if (currentView === "requests") {
+
             description.textContent =
-                "Review pending appointment requests and confirm or decline them.";
+                "Review, edit, confirm or decline pending appointment requests.";
+
         } else if (currentView === "upcoming") {
+
             description.textContent =
-                "Confirmed upcoming jobs, sorted by date and time.";
+                "View, edit or cancel upcoming appointments, sorted by date and time.";
+
         } else {
+
             description.textContent =
-                "View all appointment requests, including past and reviewed appointments.";
+                "View all appointments, including past, canceled and reviewed appointments.";
         }
     }
 
     function isPending(appointment) {
+
         return String(appointment.status || "")
             .toLowerCase() === "pending";
     }
 
     function isConfirmed(appointment) {
+
         return String(appointment.status || "")
             .toLowerCase() === "confirmed";
     }
 
+    // Only confirmed and scheduled appointments can be canceled.
+
+    function isCancelable(appointment) {
+
+        const status = String(appointment.status || "")
+            .toLowerCase();
+
+        return ["confirmed", "scheduled"].includes(status);
+    }
+
+    function isEditable(appointment) {
+
+        const status = String(appointment.status || "")
+            .toLowerCase();
+
+        return ["pending", "confirmed", "scheduled"]
+            .includes(status);
+    }
+
     function isUpcoming(appointment) {
-        if (!isConfirmed(appointment)) {
+
+        if (!isCancelable(appointment)) {
             return false;
         }
 
@@ -620,6 +1483,7 @@
     }
 
     function sortByDateAscending(appointments) {
+
         return appointments.sort((a, b) =>
             getAppointmentDate(a).getTime() -
             getAppointmentDate(b).getTime()
@@ -627,6 +1491,7 @@
     }
 
     function sortByNewest(appointments) {
+
         return appointments.sort((a, b) =>
             Number(b.appointmentId) -
             Number(a.appointmentId)
@@ -634,6 +1499,7 @@
     }
 
     function updateCounts() {
+
         document.getElementById("requestsCount").textContent =
             allAppointments.filter(isPending).length;
 
@@ -644,23 +1510,109 @@
             allAppointments.length;
     }
 
+    function matchesSearch(appointment, search) {
+
+        if (search === "") {
+            return true;
+        }
+
+        const customer = appointment.user || {};
+        const vehicle = appointment.vehicle || {};
+        const service = appointment.detailingPackage || {};
+
+        if (/^#\d+$/.test(search)) {
+
+            return String(appointment.appointmentId) ===
+                search.substring(1);
+        }
+
+        const searchableFields = [
+            appointment.appointmentId,
+            customer.name,
+            customer.email,
+            customer.phoneNumber,
+            vehicle.year,
+            vehicle.make,
+            vehicle.model,
+            vehicle.type,
+            service.packageName,
+            appointment.serviceAddress,
+            appointment.status
+        ];
+
+        const searchableText = searchableFields
+            .map(value => String(value ?? "").toLowerCase())
+            .join(" ");
+
+        const searchWords = search.split(/\s+/);
+
+        if (searchWords.every(word =>
+            searchableText.includes(word))) {
+            return true;
+        }
+
+        if (/^[\d\s()+-]+$/.test(search)) {
+
+            const searchDigits =
+                search.replace(/\D/g, "");
+
+            const phoneDigits = String(
+                customer.phoneNumber || ""
+            ).replace(/\D/g, "");
+
+            return searchDigits.length > 0 &&
+                phoneDigits.includes(searchDigits);
+        }
+
+        return false;
+    }
+
+    function clearSearch() {
+
+        const searchInput =
+            document.getElementById("appointmentSearch");
+
+        searchInput.value = "";
+
+        displayAppointments();
+
+        searchInput.focus();
+    }
+
     function getFilteredAppointments() {
+
+        let appointments;
+
         if (currentView === "requests") {
-            return sortByNewest(
+
+            appointments = sortByNewest(
                 allAppointments.filter(isPending)
             );
-        }
 
-        if (currentView === "upcoming") {
-            return sortByDateAscending(
+        } else if (currentView === "upcoming") {
+
+            appointments = sortByDateAscending(
                 allAppointments.filter(isUpcoming)
             );
+
+        } else {
+
+            appointments = sortByNewest([...allAppointments]);
         }
 
-        return sortByNewest([...allAppointments]);
+        const search = document
+            .getElementById("appointmentSearch")
+            .value
+            .trim()
+            .toLowerCase();
+
+        return appointments.filter(appointment =>
+            matchesSearch(appointment, search)
+        );
     }
 
     function showEmptyMessage(message) {
+
         const table =
             document.getElementById("appointmentTable");
 
@@ -677,12 +1629,25 @@
         table.appendChild(row);
     }
 
+    // Confirm, decline or cancel an appointment.
+
     async function updateAppointment(id, action, buttons) {
+
+        if (action === "cancel" &&
+            !confirm(
+                "Are you sure you want to cancel appointment #" +
+                id + "? This will release the appointment's reservation."
+            )) {
+
+            return;
+        }
+
         if (action === "decline" &&
-                !confirm(
-                    "Are you sure you want to decline appointment #" +
-                    id + "?"
-                )) {
+            !confirm(
+                "Are you sure you want to decline appointment #" +
+                id + "?"
+            )) {
+
             return;
         }
 
@@ -691,16 +1656,25 @@
         });
 
         try {
+
             const response = await fetch(
                 "/api/appointments/" + id + "/" + action,
                 { method: "PATCH" }
             );
 
-            const result = await response.json();
+            let result = {};
+
+            try {
+                result = await response.json();
+            } catch (error) {
+                // Use a fallback message if no JSON is returned.
+            }
 
             if (!response.ok) {
+
                 throw new Error(
                     result.message ||
+                    result.error ||
                     "Unable to update appointment"
                 );
             }
@@ -714,6 +1688,7 @@
             await loadAppointments();
 
         } catch (error) {
+
             showNotification(error.message, true);
 
             buttons.forEach(button => {
@@ -725,9 +1700,12 @@
     }
 
     function createAppointmentRow(appointment) {
+
         const customer = appointment.user || {};
         const vehicle = appointment.vehicle || {};
         const service = appointment.detailingPackage || {};
+
+        const bookedPrice = appointment.bookedPrice;
 
         const serviceAddress =
             appointment.serviceAddress || "Not provided";
@@ -738,31 +1716,45 @@
         const row = document.createElement("tr");
 
         row.innerHTML = `
+
             <td>${escapeHTML(appointment.appointmentId)}</td>
 
             <td>
                 <strong>${escapeHTML(customer.name)}</strong>
-                <div class="contact">${escapeHTML(customer.email)}</div>
-                <div class="contact">${escapeHTML(customer.phoneNumber)}</div>
+
+                <div class="contact">
+                    ${escapeHTML(customer.email)}
+                </div>
+
+                <div class="contact">
+                    ${escapeHTML(customer.phoneNumber)}
+                </div>
             </td>
 
             <td>
                 ${escapeHTML(vehicle.year)}
                 ${escapeHTML(vehicle.make)}
                 ${escapeHTML(vehicle.model)}
-                <div class="contact">${escapeHTML(vehicle.type)}</div>
+
+                <div class="contact">
+                    ${escapeHTML(vehicle.type)}
+                </div>
             </td>
 
             <td class="service-details">
-                <strong>${escapeHTML(service.packageName)}</strong>
+
+                <strong>
+                    ${escapeHTML(service.packageName)}
+                </strong>
 
                 <div class="service-price">
-                    ${escapeHTML(formatPrice(service.packagePrice))}
+                    ${escapeHTML(formatPrice(bookedPrice))}
                 </div>
 
                 <div class="service-duration">
                     ${escapeHTML(formatDuration(service.packageDuration))}
                 </div>
+
             </td>
 
             <td class="service-address">
@@ -793,9 +1785,14 @@
         const actionCell =
             row.querySelector(".action-cell");
 
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const buttons = [];
+
+        // Pending appointments can be confirmed or declined.
+
         if (isPending(appointment)) {
-            const actions = document.createElement("div");
-            actions.className = "actions";
 
             const confirmButton =
                 document.createElement("button");
@@ -809,12 +1806,10 @@
             declineButton.textContent = "Decline";
             declineButton.className = "decline-button";
 
-            const buttons = [
-                confirmButton,
-                declineButton
-            ];
+            buttons.push(confirmButton, declineButton);
 
             confirmButton.addEventListener("click", () => {
+
                 updateAppointment(
                     appointment.appointmentId,
                     "confirm",
@@ -823,6 +1818,7 @@
             });
 
             declineButton.addEventListener("click", () => {
+
                 updateAppointment(
                     appointment.appointmentId,
                     "decline",
@@ -832,10 +1828,60 @@
 
             actions.appendChild(confirmButton);
             actions.appendChild(declineButton);
+        }
+
+        // Active appointments can be edited.
+
+        if (isEditable(appointment)) {
+
+            const editButton =
+                document.createElement("button");
+
+            editButton.textContent = "Edit";
+            editButton.className = "edit-button";
+
+            buttons.push(editButton);
+
+            editButton.addEventListener("click", () => {
+
+                openEditDialog(appointment, buttons);
+            });
+
+            actions.appendChild(editButton);
+        }
+
+        // Confirmed and scheduled appointments can be canceled.
+
+        if (isCancelable(appointment)) {
+
+            const cancelButton =
+                document.createElement("button");
+
+            cancelButton.textContent = "Cancel";
+            cancelButton.className = "cancel-button";
+
+            buttons.push(cancelButton);
+
+            cancelButton.addEventListener("click", () => {
+
+                updateAppointment(
+                    appointment.appointmentId,
+                    "cancel",
+                    buttons
+                );
+            });
+
+            actions.appendChild(cancelButton);
+        }
+
+        // Reviewed appointments remain in appointment history.
+
+        if (actions.children.length > 0) {
 
             actionCell.appendChild(actions);
 
         } else {
+
             actionCell.textContent = "Reviewed";
         }
 
@@ -843,6 +1889,7 @@
     }
 
     function displayAppointments() {
+        renderCalendar();
         updateCounts();
 
         const table =
@@ -850,6 +1897,32 @@
 
         const summary =
             document.getElementById("appointmentSummary");
+
+        if (appointmentsLoading) {
+
+            summary.textContent = "";
+
+            showEmptyMessage("Loading appointments...");
+
+            return;
+        }
+
+        if (appointmentLoadError) {
+
+            summary.textContent = "";
+
+            showEmptyMessage(
+                "Error loading appointments. " +
+                "Make sure Spring Boot is running."
+            );
+
+            return;
+        }
+
+        const search = document
+            .getElementById("appointmentSearch")
+            .value
+            .trim();
 
         const appointments = getFilteredAppointments();
 
@@ -859,18 +1932,36 @@
                 ? " appointment"
                 : " appointments");
 
+        if (search !== "") {
+
+            summary.textContent +=
+                ' matching "' + search + '"';
+        }
+
         table.innerHTML = "";
 
         if (appointments.length === 0) {
-            if (currentView === "requests") {
+
+            if (search !== "") {
+
+                showEmptyMessage(
+                    "No appointments match your search in this view."
+                );
+
+            } else if (currentView === "requests") {
+
                 showEmptyMessage(
                     "No pending appointment requests."
                 );
+
             } else if (currentView === "upcoming") {
+
                 showEmptyMessage(
-                    "No upcoming confirmed appointments."
+                    "No upcoming confirmed or scheduled appointments."
                 );
+
             } else {
+
                 showEmptyMessage(
                     "No appointment requests found."
                 );
@@ -880,6 +1971,7 @@
         }
 
         appointments.forEach(appointment => {
+
             table.appendChild(
                 createAppointmentRow(appointment)
             );
@@ -887,15 +1979,21 @@
     }
 
     async function loadAppointments() {
-        showEmptyMessage("Loading appointments...");
+
+        appointmentsLoading = true;
+        appointmentLoadError = false;
+
+        displayAppointments();
 
         try {
+
             const response = await fetch(
                 "/api/appointments",
                 { cache: "no-store" }
             );
 
             if (!response.ok) {
+
                 throw new Error(
                     "Unable to retrieve appointments"
                 );
@@ -904,6 +2002,7 @@
             const appointments = await response.json();
 
             if (!Array.isArray(appointments)) {
+
                 throw new Error(
                     "Invalid appointment data received"
                 );
@@ -912,30 +2011,498 @@
             allAppointments = appointments;
 
             updateTabs();
-            displayAppointments();
 
         } catch (error) {
+
             allAppointments = [];
-
-            updateCounts();
-
-            document.getElementById(
-                "appointmentSummary"
-            ).textContent = "";
-
-            showEmptyMessage(
-                "Error loading appointments. " +
-                "Make sure Spring Boot is running."
-            );
+            appointmentLoadError = true;
 
             console.error(error);
+
+        } finally {
+
+            appointmentsLoading = false;
+
+            displayAppointments();
         }
     }
 
+    // Appointment editing functions
+
+    async function loadPackages() {
+
+        const response = await fetch(
+            "/api/appointments/packages",
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Unable to retrieve detailing packages."
+            );
+        }
+
+        const packages = await response.json();
+
+        if (!Array.isArray(packages) ||
+            packages.length === 0) {
+
+            throw new Error(
+                "No detailing packages are available."
+            );
+        }
+
+        availablePackages = packages;
+
+        const select =
+            document.getElementById("editPackage");
+
+        select.innerHTML = "";
+
+        packages.forEach(service => {
+
+            const option = document.createElement("option");
+
+            option.value = service.packageId;
+
+            option.textContent =
+                service.packageName + " - " +
+                formatDuration(service.packageDuration);
+
+            select.appendChild(option);
+        });
+    }
+
+    function showEditError(message) {
+
+        const errorBox =
+            document.getElementById("editError");
+
+        errorBox.textContent = message;
+        errorBox.style.display = "block";
+        errorBox.scrollIntoView({ block: "nearest" });
+    }
+
+    function clearEditError() {
+
+        const errorBox =
+            document.getElementById("editError");
+
+        errorBox.textContent = "";
+        errorBox.style.display = "none";
+    }
+
+    async function openEditDialog(appointment, buttons) {
+
+        if (editOpening || editSaving ||
+            document.getElementById("editDialog").open) {
+
+            return;
+        }
+
+        if (!isEditable(appointment)) {
+
+            showNotification(
+                "Only active appointments can be edited.",
+                true
+            );
+
+            return;
+        }
+
+        editOpening = true;
+
+        buttons.forEach(button => {
+            button.disabled = true;
+        });
+
+        try {
+
+            await loadPackages();
+
+            editingAppointment = appointment;
+
+            const customer = appointment.user || {};
+            const vehicle = appointment.vehicle || {};
+            const service = appointment.detailingPackage || {};
+
+            document.getElementById("editForm").reset();
+
+            clearEditError();
+
+            document.getElementById("editHeading").textContent =
+                "Edit Appointment #" + appointment.appointmentId;
+
+            document.getElementById("editAppointmentInfo").textContent =
+                "Current status: " + appointment.status +
+                " — Appointment ID and status will be preserved.";
+
+            document.getElementById("editName").value =
+                customer.name || "";
+
+            document.getElementById("editEmail").value =
+                customer.email || "";
+
+            document.getElementById("editPhone").value =
+                customer.phoneNumber || "";
+
+            document.getElementById("editYear").value =
+                vehicle.year || "";
+
+            document.getElementById("editMake").value =
+                vehicle.make || "";
+
+            document.getElementById("editModel").value =
+                vehicle.model || "";
+
+            document.getElementById("editType").value =
+                vehicle.type || "";
+
+            document.getElementById("editPackage").value =
+                service.packageId;
+
+            document.getElementById("editAddress").value =
+                appointment.serviceAddress || "";
+
+            const dateTime =
+                String(appointment.appointmentDateTime || "");
+
+            document.getElementById("editDate").value =
+                dateTime.slice(0, 10);
+
+            document.getElementById("editTime").value =
+                dateTime.slice(11, 16);
+
+            document.getElementById("editOriginalPrice").textContent =
+                formatPrice(appointment.bookedPrice);
+
+            updateEditPrice();
+
+            document.getElementById("editDialog").showModal();
+
+        } catch (error) {
+
+            editingAppointment = null;
+
+            showNotification(error.message, true);
+
+        } finally {
+
+            editOpening = false;
+
+            buttons.forEach(button => {
+                button.disabled = false;
+            });
+        }
+    }
+
+    function getVehicleCategory(type) {
+
+        switch (String(type).toLowerCase()) {
+
+            case "coupe":
+            case "sedan":
+                return 0;
+
+            case "small suv":
+                return 1;
+
+            case "large suv":
+            case "truck":
+                return 2;
+
+            case "van":
+                return 3;
+
+            default:
+                return -1;
+        }
+    }
+
+    function updateEditPrice() {
+
+        if (!editingAppointment) {
+            return;
+        }
+
+        const packageId = Number(
+            document.getElementById("editPackage").value
+        );
+
+        const vehicleType =
+            document.getElementById("editType").value;
+
+        const category =
+            getVehicleCategory(vehicleType);
+
+        const service = availablePackages.find(item =>
+            Number(item.packageId) === packageId
+        );
+
+        const priceDisplay =
+            document.getElementById("editUpdatedPrice");
+
+        const durationDisplay =
+            document.getElementById("editDuration");
+
+        durationDisplay.textContent = service
+            ? formatDuration(service.packageDuration)
+            : "Duration unavailable";
+
+        if (!packagePrices[packageId] || category === -1) {
+
+            priceDisplay.textContent =
+                "Select a package and vehicle type";
+
+            return;
+        }
+
+        const calculatedPrice =
+            packagePrices[packageId][category];
+
+        if (calculatedPrice < 0) {
+
+            priceDisplay.textContent =
+                "Package unavailable for this vehicle";
+
+            return;
+        }
+
+        const originalPackageId = Number(
+            editingAppointment.detailingPackage.packageId
+        );
+
+        const originalVehicleType =
+            String(editingAppointment.vehicle.type || "")
+                .toLowerCase();
+
+        const pricingChanged =
+            packageId !== originalPackageId ||
+            vehicleType.toLowerCase() !== originalVehicleType;
+
+        let updatedPrice = calculatedPrice;
+
+        if (!pricingChanged &&
+            editingAppointment.bookedPrice != null) {
+
+            updatedPrice = editingAppointment.bookedPrice;
+        }
+
+        priceDisplay.textContent =
+            formatPrice(updatedPrice);
+    }
+
+    function closeEditDialog() {
+
+        if (editSaving) {
+            return;
+        }
+
+        document.getElementById("editDialog").close();
+
+        editingAppointment = null;
+
+        clearEditError();
+    }
+
+    async function saveEditedAppointment(event) {
+
+        event.preventDefault();
+
+        if (!editingAppointment || editSaving) {
+            return;
+        }
+
+        clearEditError();
+
+        const saveButton =
+            document.getElementById("saveEditButton");
+
+        const cancelButton =
+            document.getElementById("cancelEditButton");
+
+        const appointmentId =
+            editingAppointment.appointmentId;
+
+        const selectedDate =
+            document.getElementById("editDate").value;
+
+        const selectedTime =
+            document.getElementById("editTime").value;
+
+        let updatedDateTime =
+            selectedDate + "T" + selectedTime + ":00";
+
+        // Preserve the original timestamp if the schedule
+        // has not been changed.
+
+        const originalDateTime =
+            String(editingAppointment.appointmentDateTime);
+
+        if (updatedDateTime.slice(0, 16) ===
+            originalDateTime.slice(0, 16)) {
+
+            updatedDateTime = originalDateTime;
+        }
+
+        const request = {
+
+            name: document.getElementById("editName")
+                .value.trim(),
+
+            email: document.getElementById("editEmail")
+                .value.trim(),
+
+            phoneNumber: document.getElementById("editPhone")
+                .value.trim(),
+
+            year: Number(
+                document.getElementById("editYear").value
+            ),
+
+            make: document.getElementById("editMake")
+                .value.trim(),
+
+            model: document.getElementById("editModel")
+                .value.trim(),
+
+            type: document.getElementById("editType").value,
+
+            packageId: Number(
+                document.getElementById("editPackage").value
+            ),
+
+            serviceAddress: document.getElementById("editAddress")
+                .value.trim(),
+
+            appointmentDateTime: updatedDateTime
+        };
+
+        if (!request.name ||
+            !request.email ||
+            !request.phoneNumber ||
+            !request.make ||
+            !request.model ||
+            !request.type ||
+            !request.serviceAddress ||
+            !request.packageId ||
+            !selectedDate ||
+            !selectedTime ||
+            !Number.isInteger(request.year) ||
+            request.year < 1900) {
+
+            showEditError(
+                "Please complete all required fields."
+            );
+
+            return;
+        }
+
+        const category =
+            getVehicleCategory(request.type);
+
+        if (!packagePrices[request.packageId] ||
+            category === -1 ||
+            packagePrices[request.packageId][category] < 0) {
+
+            showEditError(
+                "This package is not available for the selected vehicle type."
+            );
+
+            return;
+        }
+
+        editSaving = true;
+
+        saveButton.disabled = true;
+        cancelButton.disabled = true;
+
+        saveButton.textContent = "Saving...";
+
+        const formFields = document
+            .getElementById("editForm")
+            .querySelectorAll("input, select, textarea");
+
+        formFields.forEach(field => {
+            field.disabled = true;
+        });
+
+        try {
+
+            const response = await fetch(
+                "/api/appointments/" + appointmentId,
+                {
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(request)
+                }
+            );
+
+            let result = {};
+
+            try {
+
+                result = await response.json();
+
+            } catch (error) {
+
+                // Use a fallback message if no JSON is returned.
+            }
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.message ||
+                    result.error ||
+                    "Unable to save appointment changes."
+                );
+            }
+
+            document.getElementById("editDialog").close();
+
+            editingAppointment = null;
+
+            showNotification(
+                result.message ||
+                "Appointment updated successfully",
+                false
+            );
+
+            await loadAppointments();
+
+        } catch (error) {
+
+            showEditError(error.message);
+
+        } finally {
+
+            editSaving = false;
+
+            saveButton.disabled = false;
+            cancelButton.disabled = false;
+
+            saveButton.textContent = "Save Changes";
+
+            formFields.forEach(field => {
+                field.disabled = false;
+            });
+        }
+    }
+
+    // Availability management functions
+
     function localDateString(date) {
+
         const year = date.getFullYear();
+
         const month =
             String(date.getMonth() + 1).padStart(2, "0");
+
         const day =
             String(date.getDate()).padStart(2, "0");
 
@@ -943,6 +2510,7 @@
     }
 
     function slotTimeLabel(hour) {
+
         const period = hour >= 12 ? "PM" : "AM";
         const hour12 = hour % 12 || 12;
 
@@ -950,6 +2518,7 @@
     }
 
     function selectedSlot() {
+
         const date =
             document.getElementById("blockDate").value;
 
@@ -957,6 +2526,7 @@
             document.getElementById("blockStart").value;
 
         if (!date || !time) {
+
             throw new Error(
                 "Select a date and appointment time."
             );
@@ -970,6 +2540,7 @@
         ];
 
         if (!allowedTimes.includes(time)) {
+
             throw new Error(
                 "Choose a valid appointment time."
             );
@@ -978,7 +2549,9 @@
         const startHour = Number(time.slice(0, 2));
 
         return {
+
             start: `${date}T${time}:00`,
+
             end: `${date}T${String(
                 startHour + 2
             ).padStart(2, "0")}:00:00`
@@ -986,13 +2559,16 @@
     }
 
     async function sendBlockedTime(method, slot) {
+
         const response = await fetch(
             "/api/availability/blocked",
             {
                 method: method,
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify(slot)
             }
         );
@@ -1000,12 +2576,16 @@
         let result = {};
 
         try {
+
             result = await response.json();
+
         } catch (error) {
+
             // Use fallback error message.
         }
 
         if (!response.ok) {
+
             throw new Error(
                 result.error ||
                 result.message ||
@@ -1017,6 +2597,7 @@
     }
 
     async function blockSelectedTime(event) {
+
         event.preventDefault();
 
         const button =
@@ -1025,6 +2606,7 @@
         button.disabled = true;
 
         try {
+
             const slot = selectedSlot();
 
             await sendBlockedTime("POST", slot);
@@ -1037,14 +2619,17 @@
             await loadBlockedTimes();
 
         } catch (error) {
+
             showNotification(error.message, true);
 
         } finally {
+
             button.disabled = false;
         }
     }
 
     async function unblockSlot(start, end, button) {
+
         if (!confirm("Unblock this appointment time?")) {
             return;
         }
@@ -1052,6 +2637,7 @@
         button.disabled = true;
 
         try {
+
             await sendBlockedTime(
                 "DELETE",
                 { start, end }
@@ -1065,12 +2651,15 @@
             await loadBlockedTimes();
 
         } catch (error) {
+
             showNotification(error.message, true);
+
             button.disabled = false;
         }
     }
 
     async function loadBlockedTimes() {
+
         const date =
             document.getElementById("blockDate").value;
 
@@ -1083,8 +2672,10 @@
         container.innerHTML = "";
 
         if (!date) {
+
             summary.textContent =
                 "Choose a date to view blocked times.";
+
             return;
         }
 
@@ -1092,6 +2683,7 @@
             "Loading blocked times...";
 
         try {
+
             const response = await fetch(
                 "/api/availability/blocked?date=" +
                 encodeURIComponent(date) +
@@ -1100,6 +2692,7 @@
             );
 
             if (!response.ok) {
+
                 throw new Error(
                     "Unable to retrieve blocked times."
                 );
@@ -1108,14 +2701,17 @@
             const slots = await response.json();
 
             if (!Array.isArray(slots)) {
+
                 throw new Error(
                     "Invalid blocked-time data received."
                 );
             }
 
             if (slots.length === 0) {
+
                 summary.textContent =
                     "No blocked appointment slots for this date.";
+
                 return;
             }
 
@@ -1125,6 +2721,7 @@
                 (slots.length === 1 ? "." : "s.");
 
             slots.forEach(value => {
+
                 const start = String(value);
                 const hour = Number(start.slice(11, 13));
 
@@ -1161,6 +2758,7 @@
                 button.textContent = "Unblock";
 
                 button.addEventListener("click", () => {
+
                     unblockSlot(
                         normalizedStart,
                         end,
@@ -1170,34 +2768,697 @@
 
                 item.appendChild(label);
                 item.appendChild(button);
+
                 container.appendChild(item);
             });
 
         } catch (error) {
+
             summary.textContent =
                 "Could not load blocked appointment times.";
 
             showNotification(error.message, true);
         }
     }
+// Appointment Calendar functions
+
+let calendarDate = new Date();
+let calendarView = "week";
+
+function changeCalendarView(view) {
+
+    calendarView = view;
+
+    renderCalendar();
+}
+
+function navigateCalendar(direction) {
+
+    if (calendarView === "day") {
+
+        calendarDate.setDate(
+            calendarDate.getDate() + direction
+        );
+
+    } else if (calendarView === "week") {
+
+        calendarDate.setDate(
+            calendarDate.getDate() + (direction * 7)
+        );
+
+    } else {
+
+        calendarDate.setDate(1);
+
+        calendarDate.setMonth(
+            calendarDate.getMonth() + direction
+        );
+    }
+
+    renderCalendar();
+}
+
+function goToToday() {
+
+    calendarDate = new Date();
+
+    renderCalendar();
+}
+
+function getWeekStart(date) {
+
+    const start = new Date(date);
+
+    start.setDate(
+        start.getDate() - start.getDay()
+    );
+
+    start.setHours(0, 0, 0, 0);
+
+    return start;
+}
+
+function updateCalendarButtons() {
+
+    const buttons = {
+        day: document.getElementById("calendarDayButton"),
+        week: document.getElementById("calendarWeekButton"),
+        month: document.getElementById("calendarMonthButton")
+    };
+
+    Object.keys(buttons).forEach(view => {
+
+        const selected = view === calendarView;
+
+        buttons[view].classList.toggle(
+            "active",
+            selected
+        );
+
+        buttons[view].setAttribute(
+            "aria-pressed",
+            String(selected)
+        );
+    });
+}
+
+function updateCalendarHeading() {
+
+    const heading =
+        document.getElementById("calendarHeading");
+
+    if (calendarView === "day") {
+
+        heading.textContent =
+            calendarDate.toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric"
+            });
+
+    } else if (calendarView === "week") {
+
+        const start = getWeekStart(calendarDate);
+        const end = new Date(start);
+
+        end.setDate(end.getDate() + 6);
+
+        heading.textContent =
+            formatDate(start) + " - " + formatDate(end);
+
+    } else {
+
+        heading.textContent =
+            calendarDate.toLocaleDateString("en-US", {
+                month: "long",
+                year: "numeric"
+            });
+    }
+}
+
+function getCalendarAppointments() {
+
+    const appointments = allAppointments.filter(
+        appointment => {
+
+            if (!isEditable(appointment)) {
+                return false;
+            }
+
+            const date = getAppointmentDate(appointment);
+
+            if (isNaN(date.getTime())) {
+                return false;
+            }
+
+            if (calendarView === "day") {
+
+                return localDateString(date) ===
+                    localDateString(calendarDate);
+            }
+
+            if (calendarView === "week") {
+
+                const start = getWeekStart(calendarDate);
+                const end = new Date(start);
+
+                end.setDate(end.getDate() + 7);
+
+                return date >= start && date < end;
+            }
+
+            return date.getMonth() ===
+                calendarDate.getMonth() &&
+                date.getFullYear() ===
+                calendarDate.getFullYear();
+        }
+    );
+
+    return sortByDateAscending(appointments);
+}
+// Visual Day Calendar
+
+function renderDayCalendar(container, appointments) {
+
+    const openingHour = 9;
+    const closingHour = 17;
+    const pixelsPerHour = 60;
+
+    const calendar = document.createElement("div");
+    calendar.className = "day-calendar";
+
+    const labels = document.createElement("div");
+    labels.className = "day-time-labels";
+
+    const timeline = document.createElement("div");
+    timeline.className = "day-timeline";
+
+    // Create hourly labels and horizontal lines.
+
+    for (let hour = openingHour; hour <= closingHour; hour++) {
+
+        const position =
+            (hour - openingHour) * pixelsPerHour;
+
+        const time = new Date(calendarDate);
+        time.setHours(hour, 0, 0, 0);
+
+        const label = document.createElement("div");
+
+        label.className = "day-time-label";
+        label.style.top = position + "px";
+        label.textContent = formatTime(time);
+
+        labels.appendChild(label);
+
+        const line = document.createElement("div");
+
+        line.className = "day-hour-line";
+        line.style.top = position + "px";
+
+        timeline.appendChild(line);
+    }
+
+    // Display appointments according to their start time
+    // and actual service duration.
+
+    appointments.forEach(appointment => {
+
+        const customer = appointment.user || {};
+        const vehicle = appointment.vehicle || {};
+        const service = appointment.detailingPackage || {};
+
+        const start = getAppointmentDate(appointment);
+        const duration = Number(service.packageDuration);
+
+        if (isNaN(start.getTime()) ||
+            !Number.isFinite(duration) ||
+            duration <= 0) {
+
+            return;
+        }
+
+        const end = new Date(
+            start.getTime() + duration * 60000
+        );
+
+        const startMinutes =
+            start.getHours() * 60 + start.getMinutes();
+
+        const openingMinutes = openingHour * 60;
+        const closingMinutes = closingHour * 60;
+
+        const visibleStart = Math.max(
+            startMinutes,
+            openingMinutes
+        );
+
+        const visibleEnd = Math.min(
+            startMinutes + duration,
+            closingMinutes
+        );
+
+        if (visibleEnd <= visibleStart) {
+            return;
+        }
+
+        const top =
+            (visibleStart - openingMinutes) *
+            pixelsPerHour / 60;
+
+        const height =
+            (visibleEnd - visibleStart) *
+            pixelsPerHour / 60;
+
+        const event = document.createElement("div");
+
+        event.className = "day-appointment " +
+            String(appointment.status).toLowerCase();
+
+        event.style.top = (top + 2) + "px";
+
+        event.style.height =
+            Math.max(height - 4, 1) + "px";
+
+        event.innerHTML = `
+
+            <strong>
+                ${escapeHTML(formatTime(start))}
+                -
+                ${escapeHTML(formatTime(end))}
+            </strong>
+
+            <div>
+                ${escapeHTML(customer.name)}
+            </div>
+
+            <div>
+                ${escapeHTML(vehicle.year)}
+                ${escapeHTML(vehicle.make)}
+                ${escapeHTML(vehicle.model)}
+            </div>
+
+            <div>
+                ${escapeHTML(service.packageName)}
+                |
+                ${escapeHTML(formatDuration(duration))}
+            </div>
+
+            <div>
+                ${escapeHTML(appointment.status)}
+            </div>
+
+        `;
+
+        timeline.appendChild(event);
+    });
+
+    // Display a message when the selected day is empty.
+
+    if (!timeline.querySelector(".day-appointment")) {
+
+        const message = document.createElement("div");
+
+        message.className = "day-calendar-empty";
+
+        message.textContent =
+            "No active appointments during business hours.";
+
+        timeline.appendChild(message);
+    }
+
+    calendar.appendChild(labels);
+    calendar.appendChild(timeline);
+
+    container.appendChild(calendar);
+}
+// Visual Week Calendar
+
+function renderWeekCalendar(container, appointments) {
+
+    const openingHour = 9;
+    const closingHour = 17;
+    const pixelsPerHour = 60;
+
+    const weekStart = getWeekStart(calendarDate);
+    const today = localDateString(new Date());
+
+    const calendar = document.createElement("div");
+    calendar.className = "week-calendar";
+
+    const corner = document.createElement("div");
+    corner.className = "week-corner";
+
+    calendar.appendChild(corner);
+
+    const days = [];
+
+    // Create the seven day headers.
+
+    for (let i = 0; i < 7; i++) {
+
+        const date = new Date(weekStart);
+
+        date.setDate(date.getDate() + i);
+
+        days.push(date);
+
+        const header = document.createElement("div");
+
+        header.className = "week-day-header";
+
+        if (localDateString(date) === today) {
+
+            header.classList.add("today");
+        }
+
+        header.innerHTML = `
+
+            <div class="week-day-name">
+                ${date.toLocaleDateString("en-US", {
+                    weekday: "short"
+                })}
+            </div>
+
+            <div class="week-day-number">
+                ${date.getDate()}
+            </div>
+
+        `;
+
+        calendar.appendChild(header);
+    }
+
+    // Create the hourly time labels.
+
+    const labels = document.createElement("div");
+
+    labels.className = "week-time-labels";
+
+    for (let hour = openingHour; hour <= closingHour; hour++) {
+
+        const position =
+            (hour - openingHour) * pixelsPerHour;
+
+        const time = new Date(weekStart);
+
+        time.setHours(hour, 0, 0, 0);
+
+        const label = document.createElement("div");
+
+        label.className = "week-time-label";
+
+        label.style.top = position + "px";
+
+        label.textContent = formatTime(time);
+
+        labels.appendChild(label);
+    }
+
+    calendar.appendChild(labels);
+
+    // Create each day's appointment column.
+
+    days.forEach(date => {
+
+        const column = document.createElement("div");
+
+        column.className = "week-day-column";
+
+        const dateString = localDateString(date);
+
+        if (dateString === today) {
+
+            column.classList.add("today");
+        }
+
+        // Create horizontal hourly grid lines.
+
+        for (let hour = openingHour; hour <= closingHour; hour++) {
+
+            const line = document.createElement("div");
+
+            line.className = "week-hour-line";
+
+            line.style.top =
+                ((hour - openingHour) * pixelsPerHour) + "px";
+
+            column.appendChild(line);
+        }
+
+        // Find appointments belonging to this day.
+
+        const dayAppointments = appointments.filter(
+            appointment => {
+
+                const appointmentDate =
+                    getAppointmentDate(appointment);
+
+                return localDateString(appointmentDate) ===
+                    dateString;
+            }
+        );
+
+        dayAppointments.forEach(appointment => {
+
+            const customer = appointment.user || {};
+            const vehicle = appointment.vehicle || {};
+            const service = appointment.detailingPackage || {};
+
+            const start = getAppointmentDate(appointment);
+
+            const duration = Number(service.packageDuration);
+
+            if (isNaN(start.getTime()) ||
+                !Number.isFinite(duration) ||
+                duration <= 0) {
+
+                return;
+            }
+
+            const end = new Date(
+                start.getTime() + duration * 60000
+            );
+
+            const startMinutes =
+                start.getHours() * 60 + start.getMinutes();
+
+            const openingMinutes = openingHour * 60;
+            const closingMinutes = closingHour * 60;
+
+            const visibleStart = Math.max(
+                startMinutes,
+                openingMinutes
+            );
+
+            const visibleEnd = Math.min(
+                startMinutes + duration,
+                closingMinutes
+            );
+
+            if (visibleEnd <= visibleStart) {
+
+                return;
+            }
+
+            const top =
+                (visibleStart - openingMinutes) *
+                pixelsPerHour / 60;
+
+            const height =
+                (visibleEnd - visibleStart) *
+                pixelsPerHour / 60;
+
+            const event = document.createElement("div");
+
+            event.className = "week-appointment " +
+                String(appointment.status).toLowerCase();
+
+            event.style.top = (top + 2) + "px";
+
+            event.style.height =
+                Math.max(height - 4, 1) + "px";
+
+            event.innerHTML = `
+
+                <div class="week-appointment-time">
+
+                    ${escapeHTML(formatTime(start))}
+                    -
+                    ${escapeHTML(formatTime(end))}
+
+                </div>
+
+                <strong>
+
+                    ${escapeHTML(vehicle.make)}
+                    ${escapeHTML(vehicle.model)}
+
+                </strong>
+
+                <div>
+                    ${escapeHTML(customer.name)}
+                </div>
+
+                <div class="week-appointment-service">
+
+                    ${escapeHTML(service.packageName)}
+
+                </div>
+
+                <div>
+                    ${escapeHTML(appointment.status)}
+                </div>
+
+            `;
+
+            column.appendChild(event);
+        });
+
+        calendar.appendChild(column);
+    });
+
+    container.appendChild(calendar);
+}
+
+function renderCalendar() {
+
+    updateCalendarButtons();
+    updateCalendarHeading();
+
+    const container =
+        document.getElementById("calendarContent");
+
+    container.innerHTML = "";
+
+    const message = document.createElement("div");
+
+    message.className = "calendar-empty";
+
+    if (appointmentsLoading) {
+
+        message.textContent = "Loading appointments...";
+        container.appendChild(message);
+        return;
+    }
+
+    if (appointmentLoadError) {
+
+        message.textContent = "Unable to load calendar appointments.";
+        container.appendChild(message);
+        return;
+    }
+
+    const appointments = getCalendarAppointments();
+
+    if (calendarView === "day") {
+
+    renderDayCalendar(container, appointments);
+
+    return;
+}
+    if (calendarView === "week") {
+
+    renderWeekCalendar(container, appointments);
+
+    return;
+}
+    if (appointments.length === 0) {
+
+        message.textContent =
+            "No active appointments for this period.";
+
+        container.appendChild(message);
+
+        return;
+    }
+
+    appointments.forEach(appointment => {
+
+        const customer = appointment.user || {};
+        const vehicle = appointment.vehicle || {};
+        const service = appointment.detailingPackage || {};
+
+        const event = document.createElement("div");
+
+        event.className = "calendar-event " +
+            String(appointment.status).toLowerCase();
+
+        event.style.cursor = "default";
+
+        const start = getAppointmentDate(appointment);
+
+        const duration = Number(service.packageDuration);
+
+        const end = new Date(
+            start.getTime() + duration * 60000
+        );
+
+        const timeRange =
+            Number.isFinite(duration) && duration > 0
+                ? formatTime(start) + " - " + formatTime(end)
+                : formatTime(start);
+
+        event.innerHTML = `
+
+            <strong>
+                ${escapeHTML(formatDate(start))}
+                |
+                ${escapeHTML(timeRange)}
+            </strong>
+
+            <div>
+                ${escapeHTML(customer.name)}
+            </div>
+
+            <div>
+                ${escapeHTML(vehicle.make)}
+                ${escapeHTML(vehicle.model)}
+            </div>
+
+            <div>
+                ${escapeHTML(service.packageName)}
+                |
+                ${escapeHTML(appointment.status)}
+            </div>
+
+        `;
+
+        container.appendChild(event);
+    });
+}
+    // Initialize dashboard
 
     document.getElementById("blockDate").value =
         localDateString(new Date());
 
     document.getElementById("blockForm")
-        .addEventListener(
-            "submit",
-            blockSelectedTime
-        );
+        .addEventListener("submit", blockSelectedTime);
 
     document.getElementById("blockDate")
-        .addEventListener(
-            "change",
-            loadBlockedTimes
-        );
+        .addEventListener("change", loadBlockedTimes);
+
+    document.getElementById("editForm")
+        .addEventListener("submit", saveEditedAppointment);
+
+    document.getElementById("editPackage")
+        .addEventListener("change", updateEditPrice);
+
+    document.getElementById("editType")
+        .addEventListener("change", updateEditPrice);
+
+    document.getElementById("editDialog")
+        .addEventListener("cancel", event => {
+
+            event.preventDefault();
+
+            closeEditDialog();
+        });
 
     loadAppointments();
     loadBlockedTimes();
+
 </script>
 
 </body>

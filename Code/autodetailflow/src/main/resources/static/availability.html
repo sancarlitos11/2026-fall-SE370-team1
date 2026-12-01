@@ -48,6 +48,13 @@
             font-size: 16px;
         }
 
+        select:disabled {
+            background: #eee;
+            color: #555;
+            opacity: 1;
+            cursor: not-allowed;
+        }
+
         button {
             padding: 11px 16px;
             margin: 5px 5px 5px 0;
@@ -167,7 +174,8 @@
 
         <div class="form-group">
             <label for="type">Vehicle Type:</label>
-            <select id="type" required>
+
+            <select id="type" required disabled>
                 <option value="">Select vehicle type</option>
                 <option value="Coupe">Coupe</option>
                 <option value="Sedan">Sedan</option>
@@ -177,9 +185,8 @@
                 <option value="Van">Van</option>
             </select>
 
-            <p class="hint">
-                We automatically identify your vehicle type
-                when possible. Please verify it before booking.
+            <p class="hint" id="vehicleTypeHint">
+                Select your vehicle make and model to identify its type.
             </p>
         </div>
     </div>
@@ -310,6 +317,7 @@
     </div>
 
     <script>
+
         // Vehicle catalog for automatic classification.
         // Customers can enter an unlisted model manually.
 
@@ -554,19 +562,27 @@
         const yearInput = document.getElementById("year");
         const makeInput = document.getElementById("make");
         const modelInput = document.getElementById("model");
+
         const manualModelInput =
             document.getElementById("manualModel");
+
         const typeInput = document.getElementById("type");
         const packageInput = document.getElementById("packageId");
+
+        const vehicleTypeHint =
+            document.getElementById("vehicleTypeHint");
+
         const appointmentForm =
             document.getElementById("appointmentForm");
 
         function getToday() {
             const today = new Date();
             const year = today.getFullYear();
+
             const month = String(
                 today.getMonth() + 1
             ).padStart(2, "0");
+
             const day = String(
                 today.getDate()
             ).padStart(2, "0");
@@ -602,6 +618,12 @@
 
             modelInput.disabled = !makeInput.value;
 
+            typeInput.value = "";
+            typeInput.disabled = true;
+
+            vehicleTypeHint.textContent =
+                "Select your vehicle make and model to identify its type.";
+
             const make = makeInput.value;
 
             if (!make) {
@@ -621,7 +643,6 @@
             otherOption.textContent = "Other / Model not listed";
             modelInput.appendChild(otherOption);
 
-            typeInput.value = "";
             updateManualModel();
         }
 
@@ -640,14 +661,42 @@
             }
         }
 
+        // Automatically classify recognized vehicles.
+        // Only unlisted models allow manual type selection.
+
         function updateVehicleType() {
             const make = makeInput.value;
             const model = modelInput.value;
 
+            typeInput.value = "";
+            typeInput.disabled = true;
+
             if (make && model && model !== "Other") {
-                typeInput.value = vehicles[make][model] || "";
+
+                const detectedType = vehicles[make][model];
+
+                if (detectedType) {
+                    typeInput.value = detectedType;
+                    typeInput.disabled = true;
+
+                    vehicleTypeHint.textContent =
+                        "Vehicle type automatically identified. " +
+                        "This field cannot be changed.";
+                }
+
+            } else if (make && model === "Other") {
+
+                typeInput.disabled = false;
+
+                vehicleTypeHint.textContent =
+                    "Your vehicle model is not listed. " +
+                    "Please select the correct vehicle type.";
+
             } else {
-                typeInput.value = "";
+
+                vehicleTypeHint.textContent =
+                    "Select your vehicle make and model " +
+                    "to identify its type.";
             }
 
             updateManualModel();
@@ -704,12 +753,16 @@
 
             const name =
                 document.getElementById("packageName");
+
             const description =
                 document.getElementById("packageDescription");
+
             const duration =
                 document.getElementById("packageDuration");
+
             const price =
                 document.getElementById("packagePrice");
+
             const message =
                 document.getElementById("packageMessage");
 
@@ -724,6 +777,7 @@
             }
 
             name.textContent = selectedPackage.name;
+
             description.textContent =
                 selectedPackage.description;
 
@@ -736,7 +790,7 @@
 
             if (category < 0) {
                 message.textContent =
-                    "Select your vehicle type to see the price.";
+                    "Complete your vehicle information to see the price.";
                 return;
             }
 
@@ -830,13 +884,27 @@
                 return "Please complete your vehicle information.";
             }
 
+            // Verify that a recognized vehicle has the correct type.
+
+            const make = makeInput.value;
+            const model = modelInput.value;
+
+            if (model !== "Other") {
+                const expectedType = vehicles[make][model];
+
+                if (expectedType !== typeInput.value) {
+                    return "The vehicle type does not match " +
+                           "the selected vehicle.";
+                }
+            }
+
             if (!packageInput.value) {
                 return "Please select a detailing package.";
             }
 
             if (getSelectedPrice() === null) {
                 return "This detailing package is not available " +
-                    "for your vehicle.";
+                       "for your vehicle.";
             }
 
             return "";
@@ -1012,6 +1080,14 @@
                     return;
                 }
 
+                const validationError =
+                    validateVehicleAndPackage();
+
+                if (validationError) {
+                    message.textContent = validationError;
+                    return;
+                }
+
                 const submitButton =
                     document.getElementById("submitButton");
 
@@ -1138,6 +1214,7 @@
 
                 } catch (error) {
                     message.textContent = error.message;
+
                 } finally {
                     submitButton.disabled = false;
                 }
@@ -1156,8 +1233,13 @@
             populateModels();
 
             typeInput.value = "";
+            typeInput.disabled = true;
+
             packageInput.value = "";
             dateInput.value = "";
+
+            vehicleTypeHint.textContent =
+                "Select your vehicle make and model to identify its type.";
 
             updatePackageSummary();
 
@@ -1168,11 +1250,15 @@
         }
 
         // Initialize booking page
+
         populateYears();
         populateMakes();
 
+        typeInput.disabled = true;
         dateInput.min = getToday();
+
         updatePackageSummary();
+
     </script>
 
 </body>

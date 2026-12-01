@@ -1,24 +1,51 @@
-
 package com.autodetailflow.model;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "appointments")
 public class Appointment {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int appointmentId;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
     private User user;
+
+    @ManyToOne
+    @JoinColumn(name = "vehicle_id")
     private Vehicle vehicle;
+
+    @ManyToOne
+    @JoinColumn(name = "package_id")
     private DetailingPackage detailingPackage;
+
     private LocalDateTime appointmentDateTime;
 
-    // Address where the mobile detailing service will happen
+    // Address where mobile detailing takes place
     private String serviceAddress;
 
     // Pending, Confirmed, Declined, Scheduled, Completed, Cancelled
     private String status;
 
+    // Price quoted when the customer booked
+    private Double bookedPrice;
+
+    // Required by JPA
+    protected Appointment() {
+    }
+
     // Original constructor
-    // Kept so existing code and tests continue to work
     public Appointment(
             int appointmentId,
             User user,
@@ -33,9 +60,10 @@ public class Appointment {
         this.appointmentDateTime = appointmentDateTime;
         this.serviceAddress = "";
         this.status = "Pending";
+        this.bookedPrice = null;
     }
 
-    // New constructor that includes the service address
+    // Constructor including service address
     public Appointment(
             int appointmentId,
             User user,
@@ -63,24 +91,42 @@ public class Appointment {
         return user;
     }
 
+    public void setUser(User user) {
+        this.user = user;
+    }
+
     public Vehicle getVehicle() {
         return vehicle;
+    }
+
+    public void setVehicle(Vehicle vehicle) {
+        this.vehicle = vehicle;
     }
 
     public DetailingPackage getDetailingPackage() {
         return detailingPackage;
     }
 
+    public void setDetailingPackage(
+            DetailingPackage detailingPackage) {
+
+        this.detailingPackage = detailingPackage;
+    }
+
     public LocalDateTime getAppointmentDateTime() {
         return appointmentDateTime;
     }
 
-    // Returns the address for the detailing appointment
+    public void setAppointmentDateTime(
+            LocalDateTime appointmentDateTime) {
+
+        this.appointmentDateTime = appointmentDateTime;
+    }
+
     public String getServiceAddress() {
         return serviceAddress;
     }
 
-    // Updates the service address
     public void setServiceAddress(String serviceAddress) {
         this.serviceAddress = serviceAddress;
     }
@@ -89,8 +135,15 @@ public class Appointment {
         return status;
     }
 
-    // Updates the appointment status
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Double getBookedPrice() {
+        return bookedPrice;
+    }
+
+    public void setBookedPrice(Double bookedPrice) {
+        this.bookedPrice = bookedPrice;
     }
 }

@@ -1,14 +1,27 @@
 
 package com.autodetailflow.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "detailing_packages")
 public class DetailingPackage {
 
+    @Id
     private int packageId;
+
     private String name;
     private String description;
     private double price;
     private int duration; // in minutes
 
+    // Required by JPA
+    protected DetailingPackage() {
+    }
+
+    // Original constructor
     public DetailingPackage(int packageId, String name,
             String description, double price, int duration) {
 
@@ -44,7 +57,7 @@ public class DetailingPackage {
 
         if (vehicleType == null) {
             throw new IllegalArgumentException(
-                "Please select a vehicle type"
+                    "Please select a vehicle type"
             );
         }
 
@@ -62,7 +75,7 @@ public class DetailingPackage {
             category = 3;
         } else {
             throw new IllegalArgumentException(
-                "Invalid vehicle type"
+                    "Invalid vehicle type"
             );
         }
 
@@ -77,7 +90,7 @@ public class DetailingPackage {
 
         if (packageId < 1 || packageId > prices.length) {
             throw new IllegalArgumentException(
-                "Invalid detailing package"
+                    "Invalid detailing package"
             );
         }
 
@@ -85,7 +98,7 @@ public class DetailingPackage {
 
         if (calculatedPrice == -1) {
             throw new IllegalArgumentException(
-                "This package is not available for the selected vehicle type"
+                    "This package is not available for the selected vehicle type"
             );
         }
 
