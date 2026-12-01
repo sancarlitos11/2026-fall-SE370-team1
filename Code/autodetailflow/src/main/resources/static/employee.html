@@ -838,6 +838,193 @@
         font-size: 10px;
     }
 }
+/* Visual Month Calendar */
+
+.month-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(120px, 1fr));
+    min-width: 840px;
+}
+
+.month-day-header {
+    background-color: #243447;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+    padding: 12px 5px;
+    font-size: 13px;
+}
+
+.month-day {
+    min-height: 130px;
+    padding: 8px;
+    border-right: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+    box-sizing: border-box;
+    background-color: white;
+}
+
+.month-day.outside-month {
+    background-color: #f1f5f9;
+    color: #94a3b8;
+}
+
+.month-day.today {
+    background-color: #f0fdf4;
+}
+
+.month-day-number {
+    display: inline-block;
+    background: transparent;
+    color: #243447;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 6px 10px;
+    border-radius: 50%;
+    margin-bottom: 5px;
+    cursor: pointer;
+}
+
+.month-day-number:hover {
+    background-color: #e2e8f0;
+}
+
+.month-day.today .month-day-number {
+    background-color: #237a57;
+    color: white;
+}
+
+.month-appointment {
+    padding: 6px;
+    margin: 5px 0;
+    border-radius: 5px;
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.month-appointment.confirmed,
+.month-appointment.scheduled {
+    background-color: #d4edda;
+    color: #155724;
+    border-left: 4px solid #237a57;
+}
+
+.month-appointment.pending {
+    background-color: #fff3cd;
+    color: #856404;
+    border-left: 4px solid #d97706;
+}
+
+.month-appointment strong {
+    display: block;
+}
+
+@media (max-width: 600px) {
+    .month-calendar {
+        min-width: 770px;
+    }
+
+    .month-day {
+        min-height: 110px;
+        padding: 5px;
+    }
+}
+/* Calendar Appointment Details */
+
+.appointment-details-dialog {
+    border: none;
+    border-radius: 12px;
+    padding: 24px;
+    width: 600px;
+    max-width: calc(100% - 24px);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+}
+
+.appointment-details-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.65);
+}
+
+.appointment-details-dialog h2 {
+    margin-top: 0;
+}
+
+.details-section {
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+
+.details-section h3 {
+    color: #243447;
+    font-size: 16px;
+    margin: 0 0 12px;
+}
+
+.details-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 6px 0;
+    font-size: 14px;
+}
+
+.details-label {
+    font-weight: bold;
+    color: #475569;
+}
+
+.details-value {
+    color: #243447;
+    text-align: right;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.details-price {
+    color: #237a57;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.details-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.details-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.day-appointment,
+.week-appointment,
+.month-appointment {
+    cursor: pointer;
+}
+
+.day-appointment:hover,
+.week-appointment:hover,
+.month-appointment:hover {
+    filter: brightness(0.95);
+}
+
+@media (max-width: 600px) {
+    .appointment-details-dialog {
+        padding: 16px;
+    }
+
+    .details-actions button {
+        flex: 1;
+    }
+}
     </style>
 </head>
 
@@ -1099,7 +1286,113 @@
     </section>
 
 </div>
+<!-- Calendar Appointment Details Popup -->
 
+<dialog id="appointmentDetailsDialog"
+        class="appointment-details-dialog"
+        aria-labelledby="detailsHeading">
+
+    <h2 id="detailsHeading">Appointment Details</h2>
+
+    <p id="detailsStatus"></p>
+
+    <section class="details-section">
+
+        <h3>Customer Information</h3>
+
+        <div class="details-row">
+            <span class="details-label">Name</span>
+            <span id="detailsName" class="details-value"></span>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Phone</span>
+            <span id="detailsPhone" class="details-value"></span>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Email</span>
+            <span id="detailsEmail" class="details-value"></span>
+        </div>
+
+    </section>
+
+    <section class="details-section">
+
+        <h3>Vehicle Information</h3>
+
+        <div class="details-row">
+            <span class="details-label">Vehicle</span>
+            <span id="detailsVehicle" class="details-value"></span>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Vehicle Type</span>
+            <span id="detailsVehicleType" class="details-value"></span>
+        </div>
+
+    </section>
+
+    <section class="details-section">
+
+        <h3>Service Information</h3>
+
+        <div class="details-row">
+            <span class="details-label">Package</span>
+            <span id="detailsPackage" class="details-value"></span>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Duration</span>
+            <span id="detailsDuration" class="details-value"></span>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Service Address</span>
+            <span id="detailsAddress" class="details-value"></span>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Booked Price</span>
+            <span id="detailsPrice" class="details-price"></span>
+        </div>
+
+    </section>
+
+    <section class="details-section">
+
+        <h3>Appointment Schedule</h3>
+
+        <div class="details-row">
+            <span class="details-label">Date</span>
+            <span id="detailsDate" class="details-value"></span>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Start Time</span>
+            <span id="detailsStartTime" class="details-value"></span>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">End Time</span>
+            <span id="detailsEndTime" class="details-value"></span>
+        </div>
+
+    </section>
+
+    <div id="detailsActions" class="details-actions"></div>
+
+    <div class="details-footer">
+
+        <button type="button"
+                class="secondary-button"
+                onclick="document.getElementById('appointmentDetailsDialog').close()">
+            Close
+        </button>
+
+    </div>
+
+</dialog>
 <!-- Appointment editing form -->
 
 <dialog id="editDialog"
@@ -3108,7 +3401,10 @@ function renderDayCalendar(container, appointments) {
             </div>
 
         `;
+    event.addEventListener("click", () => {
 
+    openAppointmentDetails(appointment);
+});
         timeline.appendChild(event);
     });
 
@@ -3351,7 +3647,14 @@ function renderWeekCalendar(container, appointments) {
 
             `;
 
-            column.appendChild(event);
+            event.style.cursor = "pointer";
+
+    event.addEventListener("click", (e) => {
+    e.stopPropagation();
+    openAppointmentDetails(appointment);
+});
+
+column.appendChild(event);
         });
 
         calendar.appendChild(column);
@@ -3359,7 +3662,304 @@ function renderWeekCalendar(container, appointments) {
 
     container.appendChild(calendar);
 }
+function openAppointmentDetails(appointment) {
 
+    const customer = appointment.user || {};
+    const vehicle = appointment.vehicle || {};
+    const service = appointment.detailingPackage || {};
+
+    const startDate = getAppointmentDate(appointment);
+
+    const duration = Number(service.packageDuration);
+
+    const endDate = new Date(
+        startDate.getTime() + duration * 60000
+    );
+
+    document.getElementById("detailsHeading").textContent =
+        "Appointment #" + appointment.appointmentId;
+
+    const status = appointment.status || "Unknown";
+
+    const statusContainer =
+        document.getElementById("detailsStatus");
+
+    statusContainer.innerHTML = "";
+
+    const statusBadge = document.createElement("span");
+
+    statusBadge.className =
+        "status " + status.toLowerCase();
+
+    statusBadge.textContent = status;
+
+    statusContainer.appendChild(statusBadge);
+
+    // Customer information
+
+    document.getElementById("detailsName").textContent =
+        customer.name || "Not provided";
+
+    document.getElementById("detailsPhone").textContent =
+        customer.phoneNumber || "Not provided";
+
+    document.getElementById("detailsEmail").textContent =
+        customer.email || "Not provided";
+
+    // Vehicle information
+
+    document.getElementById("detailsVehicle").textContent =
+        [
+            vehicle.year,
+            vehicle.make,
+            vehicle.model
+        ].filter(Boolean).join(" ") || "Not provided";
+
+    document.getElementById("detailsVehicleType").textContent =
+        vehicle.type || "Not provided";
+
+    // Service information
+
+    document.getElementById("detailsPackage").textContent =
+        service.packageName || "Not provided";
+
+    document.getElementById("detailsDuration").textContent =
+        formatDuration(service.packageDuration);
+
+    document.getElementById("detailsAddress").textContent =
+        appointment.serviceAddress || "Not provided";
+
+    document.getElementById("detailsPrice").textContent =
+        formatPrice(appointment.bookedPrice);
+
+    // Appointment schedule
+
+    document.getElementById("detailsDate").textContent =
+        formatDate(startDate);
+
+    document.getElementById("detailsStartTime").textContent =
+        formatTime(startDate);
+
+    document.getElementById("detailsEndTime").textContent =
+        formatTime(endDate);
+
+    // Clear previous appointment actions
+
+    const actions = document.getElementById("detailsActions");
+
+actions.innerHTML = "";
+
+const buttons = [];
+
+function addActionButton(label, className, handler) {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = label;
+    button.className = className;
+
+    buttons.push(button);
+
+    button.addEventListener("click", handler);
+
+    actions.appendChild(button);
+}
+
+function runCalendarAction(action) {
+
+    document.getElementById("appointmentDetailsDialog").close();
+
+    updateAppointment(
+        appointment.appointmentId,
+        action,
+        buttons
+    );
+}
+
+// Pending appointment actions
+
+if (isPending(appointment)) {
+
+    addActionButton("Confirm", "confirm-button", () => {
+        runCalendarAction("confirm");
+    });
+
+    addActionButton("Decline", "decline-button", () => {
+        runCalendarAction("decline");
+    });
+}
+
+// Edit active appointments
+
+if (isEditable(appointment)) {
+
+    addActionButton("Edit", "edit-button", () => {
+
+        document.getElementById("appointmentDetailsDialog").close();
+
+        openEditDialog(appointment, buttons);
+    });
+}
+
+// Confirmed appointment actions
+
+if (isCancelable(appointment)) {
+
+    addActionButton("Cancel", "cancel-button", () => {
+        runCalendarAction("cancel");
+    });
+
+    addActionButton("Complete", "complete-button", () => {
+        runCalendarAction("complete");
+    });
+}
+
+    // Open the appointment details popup
+
+    const dialog =
+        document.getElementById("appointmentDetailsDialog");
+
+    if (!dialog.open) {
+        dialog.showModal();
+    }
+}
+function renderMonthCalendar(container, appointments) {
+
+    const year = calendarDate.getFullYear();
+    const month = calendarDate.getMonth();
+
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+
+    const startingDay = firstDay.getDay();
+    const daysInMonth = lastDay.getDate();
+
+    const totalCells =
+        Math.ceil((startingDay + daysInMonth) / 7) * 7;
+
+    const today = localDateString(new Date());
+
+    const grid = document.createElement("div");
+    grid.className = "month-calendar";
+
+    const weekdays = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+    ];
+
+    weekdays.forEach(day => {
+
+        const header = document.createElement("div");
+
+        header.className = "month-day-header";
+        header.textContent = day;
+
+        grid.appendChild(header);
+    });
+
+    for (let i = 0; i < totalCells; i++) {
+
+        const date = new Date(
+            year,
+            month,
+            i - startingDay + 1
+        );
+
+        const dateString = localDateString(date);
+
+        const currentMonth =
+            date.getMonth() === month;
+
+        const cell = document.createElement("div");
+        cell.className = "month-day";
+
+        if (!currentMonth) {
+            cell.classList.add("outside-month");
+        }
+
+        if (dateString === today) {
+            cell.classList.add("today");
+        }
+
+        const dayNumber = document.createElement("button");
+
+        dayNumber.type = "button";
+        dayNumber.className = "month-day-number";
+        dayNumber.textContent = date.getDate();
+
+        dayNumber.addEventListener("click", () => {
+
+            calendarDate = new Date(date);
+
+            changeCalendarView("day");
+        });
+
+        cell.appendChild(dayNumber);
+
+        if (currentMonth) {
+
+            const dailyAppointments = appointments.filter(
+                appointment =>
+                    localDateString(
+                        getAppointmentDate(appointment)
+                    ) === dateString
+            );
+
+            sortByDateAscending(dailyAppointments);
+
+            dailyAppointments.forEach(appointment => {
+
+                const customer = appointment.user || {};
+                const vehicle = appointment.vehicle || {};
+                const service = appointment.detailingPackage || {};
+
+                const event = document.createElement("div");
+
+                event.className =
+                    "month-appointment " +
+                    String(appointment.status).toLowerCase();
+
+                event.innerHTML = `
+                    <strong>
+                        ${escapeHTML(
+                            formatTime(appointment.appointmentDateTime)
+                        )}
+                    </strong>
+
+                    <div>
+                        ${escapeHTML(customer.name)}
+                    </div>
+
+                    <div>
+                        ${escapeHTML(vehicle.make)}
+                        ${escapeHTML(vehicle.model)}
+                    </div>
+
+                    <div>
+                        ${escapeHTML(service.packageName)}
+                    </div>
+                `;
+
+                event.addEventListener("click", () => {
+
+    openAppointmentDetails(appointment);
+});
+
+                cell.appendChild(event);
+            });
+        }
+
+        grid.appendChild(cell);
+    }
+
+    container.appendChild(grid);
+}
 function renderCalendar() {
 
     updateCalendarButtons();
@@ -3390,6 +3990,12 @@ function renderCalendar() {
 
     const appointments = getCalendarAppointments();
 
+if (calendarView === "month") {
+
+    renderMonthCalendar(container, appointments);
+
+    return;
+}
     if (calendarView === "day") {
 
     renderDayCalendar(container, appointments);
