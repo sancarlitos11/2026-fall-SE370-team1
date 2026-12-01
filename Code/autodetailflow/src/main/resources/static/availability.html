@@ -7,134 +7,1665 @@
     <title>AutoDetail Flow - Booking</title>
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+    :root {
+        --primary: #167451;
+        --primary-dark: #10583d;
+        --primary-light: #eaf5ef;
+        --background: #f4f6f8;
+        --surface: #ffffff;
+        --text: #172b25;
+        --muted: #64748b;
+        --border: #dce3e8;
+        --danger: #b91c1c;
+        --radius: 16px;
+    }
 
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont,
+                     "Segoe UI", Arial, sans-serif;
+        background: var(--background);
+        color: var(--text);
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 32px 24px 60px;
+        line-height: 1.6;
+    }
+
+    h1 {
+        color: var(--primary-dark);
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin: 0;
+    }
+
+    h2 {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+
+    body > h2 {
+        color: var(--muted);
+        font-size: 16px;
+        font-weight: 500;
+        margin-top: 4px;
+    }
+
+    h3 {
+        font-size: 17px;
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+    .section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px;
+        margin-top: 24px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    input,
+    select {
+        width: 100%;
+        min-width: 0;
+        min-height: 52px;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: white;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 16px;
+        transition: border-color 0.2s,
+                    box-shadow 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(22, 116, 81, 0.12);
+    }
+
+    input::placeholder {
+        color: #94a3b8;
+    }
+
+    select:disabled {
+        background: #f1f5f9;
+        color: var(--muted);
+        opacity: 1;
+        cursor: not-allowed;
+    }
+
+    button {
+        font-family: inherit;
+        min-height: 48px;
+        padding: 12px 20px;
+        margin: 5px 0;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: white;
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 600;
+        transition: background 0.2s,
+                    border-color 0.2s;
+    }
+
+    button:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
+    }
+
+    .primary-button {
+        background: var(--primary);
+        color: white;
+        border: 1px solid var(--primary);
+        width: 100%;
+    }
+
+    .primary-button:hover {
+        background: var(--primary-dark);
+    }
+
+    .primary-button:disabled {
+        background: #94a3b8;
+        border-color: #94a3b8;
+        cursor: not-allowed;
+    }
+
+    #availableTimes {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+    }
+
+    .time-slot {
+        background: white;
+        color: var(--primary-dark);
+        border: 1px solid var(--border);
+        margin: 0;
+        min-height: 52px;
+        padding: 12px 8px;
+        text-align: center;
+    }
+
+    .time-slot:hover {
+        background: var(--primary-light);
+        border-color: var(--primary);
+    }
+
+    .time-slot.selected {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .summary {
+        background: var(--primary-light);
+        border: 1px solid #d2e8dc;
+        padding: 20px;
+        border-radius: 12px;
+        margin-top: 20px;
+    }
+
+    .summary p {
+        margin: 8px 0;
+    }
+
+    .price {
+        font-size: 30px;
+        font-weight: 800;
+        color: var(--primary-dark);
+    }
+
+    .hint {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 8px;
+        line-height: 1.5;
+    }
+
+    .error {
+        color: var(--danger);
+        font-size: 14px;
+        margin-top: 12px;
+    }
+
+    .error:empty {
+        display: none;
+    }
+
+    #selection,
+    #bookingForm,
+    #confirmation,
+    #manualModelGroup {
+        display: none;
+    }
+
+    #confirmation {
+        background: var(--primary-light);
+        border: 1px solid #b7dcc8;
+    }
+
+    #confirmation button {
+        background: var(--primary);
+        color: white;
+        border: none;
+        width: 100%;
+        margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
         body {
-            font-family: Arial, sans-serif;
-            max-width: 750px;
-            margin: 30px auto;
-            padding: 20px;
-            color: #222;
+            padding: 24px 16px 40px;
         }
 
         h1 {
-            color: #247a39;
+            font-size: 26px;
+        }
+
+        h2 {
+            font-size: 20px;
         }
 
         .section {
-            background: #f5f5f5;
-            border-radius: 8px;
             padding: 20px;
-            margin-top: 20px;
+            margin-top: 16px;
         }
 
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: bold;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 16px;
-        }
-
-        select:disabled {
-            background: #eee;
-            color: #555;
-            opacity: 1;
-            cursor: not-allowed;
-        }
-
-        button {
-            padding: 11px 16px;
-            margin: 5px 5px 5px 0;
-            cursor: pointer;
-            border-radius: 5px;
-            font-size: 15px;
-        }
-
-        .primary-button {
-            background: #247a39;
-            color: white;
-            border: none;
-        }
-
-        .primary-button:disabled {
-            background: #999;
-            cursor: not-allowed;
-        }
-
-        .time-slot {
-            background: #e5f5e5;
-            border: 1px solid #8ac78a;
-        }
-
-        .time-slot:hover {
-            background: #c8eac8;
-        }
-
-        .time-slot.selected {
-            background: #247a39;
-            color: white;
-            border: 2px solid #145522;
+        #availableTimes {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
         }
 
         .summary {
-            background: #e5f5e5;
-            padding: 15px;
-            border-radius: 6px;
-            margin-top: 15px;
+            padding: 16px;
         }
 
-        .price {
-            font-size: 24px;
-            font-weight: bold;
-            color: #247a39;
+        button {
+            min-height: 52px;
         }
+    }
+    .booking-progress {
+    display: flex;
+    justify-content: space-between;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 12px;
+    margin-top: 24px;
+}
 
-        .hint {
-            color: #555;
-            font-size: 14px;
-        }
+.progress-step {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+}
 
-        .error {
-            color: #b00020;
-            margin-top: 12px;
-        }
+.step-number {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    font-size: 14px;
+    font-weight: 700;
+}
 
-        #selection,
-        #bookingForm,
-        #confirmation,
-        #manualModelGroup {
-            display: none;
-        }
+.step-label {
+    font-size: 13px;
+    font-weight: 600;
+}
 
-        #confirmation {
-            background: #e5f5e5;
-            border: 1px solid #8ac78a;
-        }
+.progress-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 17px;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+}
 
-        @media (max-width: 600px) {
-            body {
-                margin: 0 auto;
-                padding: 15px;
-            }
+.progress-step.active .step-number {
+    background: var(--primary);
+    color: white;
+}
 
-            .section {
-                padding: 15px;
-            }
-        }
-    </style>
+.progress-step.active .step-label {
+    color: var(--primary);
+}
+
+.progress-step.completed .step-number {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.progress-step.completed::after {
+    background: var(--primary);
+}
+
+.step-counter {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    margin: 16px 0 0;
+}
+
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 52px;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+
+@media (max-width: 600px) {
+    .booking-progress {
+        padding: 18px 6px;
+    }
+
+    .step-number {
+        width: 30px;
+        height: 30px;
+        font-size: 13px;
+    }
+
+    .step-label {
+        font-size: 11px;
+    }
+
+    .progress-step:not(:last-child)::after {
+        top: 14px;
+    }
+}
+/* Five-step booking navigation */
+
+.booking-step {
+    display: none;
+}
+
+.booking-step.active-step {
+    display: block;
+}
+
+.step-navigation {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.step-navigation button {
+    flex: 1;
+    min-height: 46px;
+    margin: 0;
+    font-weight: 600;
+}
+
+.back-button {
+    background: white;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+}
+
+.back-button:hover {
+    background: #f1f5f9;
+}
+
+.progress-step.completed .step-number {
+    background: #167454;
+    color: white;
+}
+
+.progress-step.completed .step-label {
+    color: #167454;
+}
+
+.step-error {
+    color: #b00020;
+    font-size: 14px;
+    margin-top: 12px;
+}
+
+.review-item {
+    padding: 14px 0;
+    border-bottom: 1px solid #e2e8f0;
+    overflow-wrap: anywhere;
+}
+
+.review-item strong {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.review-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    font-size: 22px;
+    font-weight: bold;
+    color: #167454;
+}
+
+@media (max-width: 600px) {
+    .step-navigation {
+        gap: 10px;
+    }
+
+    .step-navigation button {
+        min-height: 48px;
+        font-size: 15px;
+    }
+
+    .review-total {
+        font-size: 20px;
+    }
+}
+/* =========================================
+   CUSTOMER UI REMODEL - PHASE A
+   ========================================= */
+
+:root {
+    --primary: #167454;
+    --primary-dark: #104d38;
+    --primary-light: #edf7f1;
+    --background: #f3f6f5;
+    --surface: #ffffff;
+    --text: #182b25;
+    --muted: #64748b;
+    --border: #dce5e1;
+    --radius: 20px;
+}
+
+html {
+    min-height: 100%;
+    background: linear-gradient(
+        160deg,
+        #e8f1ec 0%,
+        #f5f7f6 45%,
+        #f3f6f5 100%
+    );
+}
+
+body {
+    max-width: 960px;
+    background: transparent;
+    padding: 48px 28px 64px;
+    line-height: 1.6;
+}
+
+body > h1 {
+    text-align: center;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin-bottom: 4px;
+}
+
+body > h2 {
+    text-align: center;
+    font-size: 17px;
+    margin-bottom: 32px;
+}
+
+.booking-progress {
+    padding: 28px 20px;
+    border-radius: 20px;
+    box-shadow: 0 4px 18px rgba(15, 45, 35, 0.04);
+}
+
+.step-number {
+    width: 42px;
+    height: 42px;
+    font-size: 15px;
+}
+
+.progress-step:not(:last-child)::after {
+    top: 20px;
+}
+
+.progress-step.active .step-number {
+    box-shadow: 0 0 0 5px rgba(22, 116, 84, 0.12);
+}
+
+.step-counter {
+    margin-top: 18px;
+    font-size: 13px;
+}
+
+.section {
+    padding: 36px;
+    margin-top: 20px;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(15, 45, 35, 0.06);
+}
+
+.section > h2 {
+    font-size: 25px;
+    margin-bottom: 24px;
+    letter-spacing: -0.6px;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 650;
+    margin-bottom: 9px;
+}
+
+input,
+select {
+    min-height: 54px;
+    border-radius: 12px;
+    border-color: #d4dfda;
+}
+
+select:disabled {
+    background-color: #f0f4f2;
+}
+
+button {
+    border-radius: 12px;
+    min-height: 50px;
+    transition: background 0.2s,
+                border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.primary-button {
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 3px 8px rgba(22, 116, 84, 0.15);
+}
+
+.primary-button:hover:not(:disabled) {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.back-button {
+    border-color: #d4dfda;
+}
+
+.step-navigation {
+    gap: 14px;
+    margin-top: 28px;
+}
+
+.step-navigation button {
+    min-height: 52px;
+}
+
+.summary {
+    background: #f0f7f3;
+    border: 1px solid #d5e7dc;
+    border-radius: 14px;
+    padding: 22px;
+    overflow-wrap: anywhere;
+}
+
+.price {
+    font-size: 32px;
+    letter-spacing: -0.8px;
+}
+
+.time-slot {
+    min-height: 54px;
+    border-radius: 12px;
+}
+
+.step-error:empty {
+    display: none;
+}
+
+#availableTimes > :not(button) {
+    grid-column: 1 / -1;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 24px 14px 40px;
+    }
+
+    body > h1 {
+        font-size: 29px;
+        letter-spacing: -1px;
+    }
+
+    body > h2 {
+        font-size: 14px;
+        margin-bottom: 22px;
+    }
+
+    .booking-progress {
+        padding: 20px 5px;
+        border-radius: 16px;
+        margin-top: 16px;
+    }
+
+    .step-number {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+    }
+
+    .step-label {
+        font-size: 11px;
+    }
+
+    .progress-step:not(:last-child)::after {
+        top: 14px;
+    }
+
+    .section {
+        padding: 20px;
+        border-radius: 16px;
+        margin-top: 16px;
+    }
+
+    .section > h2 {
+        font-size: 21px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    input,
+    select {
+        min-height: 52px;
+        font-size: 16px;
+    }
+
+    .step-navigation {
+        gap: 10px;
+    }
+
+    .step-navigation button {
+        min-width: 0;
+        min-height: 52px;
+        padding: 12px 8px;
+        font-size: 13px;
+    }
+
+    #availableTimes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .summary {
+        padding: 16px;
+    }
+
+    .price {
+        font-size: 28px;
+    }
+}
+/* Service selection cards */
+
+#step2 [hidden] {
+    display: none !important;
+}
+
+.service-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 20px 0;
+}
+
+.service-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #d3e1da;
+    border-radius: 12px;
+    text-align: left;
+    color: #18352b;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.service-card:hover {
+    border-color: #167052;
+    background: #f5faf7;
+}
+
+.service-card.selected {
+    border: 2px solid #167052;
+    background: #eaf5ee;
+    padding: 17px;
+}
+
+.service-card:focus-visible {
+    outline: 2px solid #167052;
+    outline-offset: 3px;
+}
+
+.service-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.service-card-name {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.service-card-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border: 2px solid #cbd5d1;
+    border-radius: 50%;
+    color: transparent;
+}
+
+.service-card.selected .service-card-check {
+    background: #167052;
+    border-color: #167052;
+    color: white;
+}
+
+.service-card-description {
+    display: block;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #53655d;
+    margin: 10px 0;
+}
+
+.service-card-duration {
+    display: block;
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.service-card-price {
+    display: block;
+    font-size: 24px;
+    font-weight: 800;
+    color: #14543e;
+}
+
+.service-card-popular {
+    display: inline-block;
+    background: #dcefe3;
+    color: #14543e;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+}
+
+.service-card:disabled {
+    background: #f1f3f2;
+    border-color: #d9dfdc;
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .service-cards {
+        gap: 12px;
+    }
+
+    .service-card {
+        padding: 14px;
+    }
+
+    .service-card.selected {
+        padding: 13px;
+    }
+
+    .service-card-name {
+        font-size: 16px;
+    }
+
+    .service-card-price {
+        font-size: 22px;
+    }
+}
+/* Selected service summary */
+
+.service-selection-summary {
+    background: #eef6f1;
+    border: 1px solid #d3e1da;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 20px;
+}
+
+.service-summary-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #167052;
+    margin-bottom: 12px;
+}
+
+.service-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.service-summary-row h3 {
+    font-size: 17px;
+    margin: 0 0 6px;
+}
+
+.service-summary-row #packageDuration {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+}
+
+.service-summary-row #packagePrice {
+    font-size: 25px;
+    font-weight: 800;
+    color: #14543e;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.service-selection-summary #packageMessage:empty {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .service-selection-summary {
+        padding: 14px;
+    }
+
+    .service-summary-row h3 {
+        font-size: 15px;
+    }
+
+    .service-summary-row #packagePrice {
+        font-size: 22px;
+    }
+}
+/* Customer booking calendar */
+
+#step3 #date[hidden] {
+    display: none !important;
+}
+
+.booking-calendar {
+    background: #ffffff;
+    border: 1px solid #d3e1da;
+    border-radius: 14px;
+    padding: 18px;
+    margin: 20px 0;
+}
+
+.booking-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.booking-calendar-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #18352b;
+    text-align: center;
+}
+
+#step3 .calendar-nav-button {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    background: #f1f6f3;
+    color: #167052;
+    border: 1px solid #d3e1da;
+    border-radius: 8px;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#step3 .calendar-nav-button:hover {
+    background: #dcefe3;
+}
+
+#step3 .calendar-nav-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.booking-calendar-weekdays,
+.booking-calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.booking-calendar-weekdays {
+    margin-bottom: 10px;
+}
+
+.booking-calendar-weekdays span {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+#step3 .calendar-day {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f6f4;
+    color: #18352b;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+#step3 .calendar-day:hover:not(:disabled) {
+    background: #dcefe3;
+    border-color: #167052;
+}
+
+#step3 .calendar-day.today {
+    border-color: #167052;
+}
+
+#step3 .calendar-day.selected {
+    background: #167052;
+    color: #ffffff;
+    border-color: #167052;
+}
+
+#step3 .calendar-day:disabled {
+    background: #f5f5f5;
+    color: #b4bcb8;
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+#step3 .calendar-day:focus-visible,
+#step3 .calendar-nav-button:focus-visible {
+    outline: 2px solid #167052;
+    outline-offset: 2px;
+}
+
+.calendar-selected-date {
+    background: #eef6f1;
+    color: #14543e;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 16px 0;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .booking-calendar {
+        padding: 12px;
+    }
+
+    .booking-calendar-header h3 {
+        font-size: 16px;
+    }
+
+    .booking-calendar-weekdays,
+    .booking-calendar-days {
+        gap: 4px;
+    }
+
+    .booking-calendar-weekdays span {
+        font-size: 11px;
+    }
+
+    #step3 .calendar-day {
+        font-size: 13px;
+    }
+
+    .calendar-selected-date {
+        font-size: 12px;
+    }
+}
+/* Scheduling interface improvements */
+
+
+
+#step3 .calendar-day.selected:hover {
+    background: #14543e;
+    color: #ffffff;
+}
+
+#step3 #availableTimes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0 20px;
+}
+
+#step3 .time-slot {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    font-size: 15px;
+    border-radius: 10px;
+    margin: 0;
+}
+
+#step3 .time-slot.selected {
+    background: #167052;
+    border-color: #167052;
+    color: #ffffff;
+}
+
+@media (max-width: 480px) {
+
+
+    #step3 .time-slot {
+        min-height: 44px;
+        font-size: 14px;
+    }
+}
+#step3 .appointment-summary {
+    background: #eaf4ee;
+    border: 1px solid #c9dfd2;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.appointment-summary-title {
+    color: #167052;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.appointment-summary-schedule {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #c9dfd2;
+}
+
+#selectedDate {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+#selectedTime {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 4px;
+}
+
+#selectedDuration {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+}
+
+.appointment-summary-details {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+}
+
+#selectedPackage {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+}
+
+#selectedPrice {
+    font-size: 20px;
+    font-weight: 800;
+    color: #145c43;
+    white-space: nowrap;
+    margin: 0;
+}
+/* Customer information and service location */
+
+.contact-intro {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 8px 0 22px;
+}
+
+.contact-section {
+    background-color: #f8faf9;
+    border: 1px solid #dce7e1;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 18px;
+}
+
+.contact-section h3 {
+    color: #173d30;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 18px;
+}
+
+.contact-section .form-group {
+    margin-bottom: 16px;
+}
+
+.contact-section .form-group:last-child {
+    margin-bottom: 0;
+}
+
+.contact-section label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.contact-section input {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    border: 1px solid #cdded5;
+    border-radius: 7px;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.contact-section input::placeholder {
+    color: #94a3b8;
+}
+
+.contact-section input:focus {
+    outline: none;
+    border-color: #167352;
+    box-shadow: 0 0 0 3px rgba(22, 115, 82, 0.10);
+}
+
+.contact-description {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: -6px 0 16px;
+}
+
+.location-notice {
+    background-color: #e8f3ed;
+    border: 1px solid #d2e5da;
+    border-radius: 7px;
+    color: #35634e;
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 12px;
+    margin-top: 14px;
+}
+
+/* Mobile customer information layout */
+
+@media (max-width: 480px) {
+
+    .contact-section {
+        padding: 14px;
+        margin-bottom: 14px;
+    }
+
+    .contact-section input {
+        font-size: 16px;
+    }
+
+    .contact-section h3 {
+        font-size: 15px;
+    }
+
+    .contact-intro {
+        font-size: 13px;
+    }
+
+    .location-notice {
+        font-size: 12px;
+    }
+}
+/* Appointment review design */
+
+.review-intro {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 8px 0 22px;
+}
+
+.review-details {
+    background-color: #ffffff;
+    border: 1px solid #dce7e1;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.review-section {
+    padding: 18px;
+    border-bottom: 1px solid #dce7e1;
+}
+
+.review-section:last-child {
+    border-bottom: none;
+}
+
+.review-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.review-section-header h3 {
+    color: #173d30;
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.review-edit-button {
+    width: auto;
+    background-color: #e8f3ed;
+    color: #167352;
+    border: 1px solid #d2e5da;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.review-edit-button:hover {
+    background-color: #d5eade;
+    border-color: #167352;
+}
+
+.review-main {
+    color: #173d30;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
+}
+
+.review-secondary {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+}
+
+.review-address {
+    background-color: #f4f8f6;
+    border-radius: 7px;
+    padding: 12px;
+    margin-top: 14px;
+}
+
+.review-address-label {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.review-address p {
+    color: #173d30;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Total service price */
+
+.review-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    background-color: #e8f3ed;
+    border: 1px solid #c4dfd0;
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 18px;
+}
+
+.review-total h3 {
+    color: #173d30;
+    font-size: 15px;
+    margin: 0 0 5px;
+}
+
+.review-total-description {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.review-total #reviewPrice {
+    color: #14543d;
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* Appointment confirmation notice */
+
+.review-notice {
+    background-color: #f4f8f6;
+    border: 1px solid #dce7e1;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 18px;
+}
+
+.review-notice h3 {
+    color: #173d30;
+    font-size: 13px;
+    margin: 0 0 7px;
+}
+
+.review-notice p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Final booking buttons */
+
+.review-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.review-navigation button {
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+}
+
+.review-navigation #submitButton {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* Mobile appointment review */
+
+@media (max-width: 480px) {
+
+    .review-section {
+        padding: 14px;
+    }
+
+    .review-intro {
+        font-size: 13px;
+    }
+
+    .review-section-header h3 {
+        font-size: 13px;
+    }
+
+    .review-main {
+        font-size: 14px;
+    }
+
+    .review-total {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .review-total #reviewPrice {
+        font-size: 24px;
+    }
+
+    .review-total h3 {
+        font-size: 13px;
+    }
+
+    .review-total-description {
+        font-size: 11px;
+    }
+
+    .review-navigation #submitButton {
+        font-size: 14px;
+    }
+}
+/* Booking confirmation screen */
+
+#confirmation {
+    background: #ffffff;
+    border: 1px solid #d5e3dc;
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.confirmation-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.confirmation-checkmark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 16px;
+    background: #e5f3eb;
+    color: #167052;
+    border-radius: 50%;
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.confirmation-header h2 {
+    font-size: 23px;
+    color: #124e3b;
+    margin-bottom: 8px;
+}
+
+.confirmation-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 14px;
+}
+
+.confirmation-status {
+    display: inline-block;
+    background: #fff4d6;
+    color: #946200;
+    border: 1px solid #f0d99b;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.confirmation-reference {
+    text-align: center;
+    background: #f3f7f5;
+    border: 1px solid #d5e3dc;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.confirmation-reference span {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#confirmationId {
+    color: #124e3b;
+    font-size: 26px;
+    font-weight: 700;
+    margin: 6px 0 0;
+}
+
+.confirmation-details {
+    border: 1px solid #d5e3dc;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.confirmation-detail {
+    padding: 14px;
+    border-bottom: 1px solid #d5e3dc;
+}
+
+.confirmation-detail:last-child {
+    border-bottom: none;
+}
+
+.confirmation-detail h3 {
+    color: #164e3b;
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+
+.confirmation-detail p {
+    font-size: 14px;
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+}
+
+#confirmationVehicle,
+#confirmationPackage,
+#confirmationDate {
+    font-weight: 600;
+    color: #173d30;
+}
+
+#confirmationVehicleType,
+#confirmationTime,
+#confirmationDuration {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.confirmation-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #e5f1ea;
+    border: 1px solid #bfdccd;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 14px;
+}
+
+.confirmation-total h3 {
+    color: #164e3b;
+    font-size: 13px;
+    margin: 0 0 5px;
+}
+
+.confirmation-total p {
+    color: #64748b;
+    font-size: 12px;
+    margin: 0;
+}
+
+#confirmationPrice {
+    color: #124e3b;
+    font-size: 23px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.confirmation-next {
+    background: #f3f7f5;
+    border: 1px solid #d5e3dc;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 16px;
+}
+
+.confirmation-next h3 {
+    color: #164e3b;
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+.confirmation-next p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.confirmation-new-button {
+    width: 100%;
+    min-height: 44px;
+}
+
+@media (max-width: 480px) {
+
+    #confirmation {
+        padding: 18px;
+    }
+
+    .confirmation-header h2 {
+        font-size: 20px;
+    }
+
+    .confirmation-checkmark {
+        width: 60px;
+        height: 60px;
+        font-size: 30px;
+    }
+
+    #confirmationPrice {
+        font-size: 20px;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -142,8 +1673,39 @@
     <h1>AutoDetail Flow</h1>
     <h2>Book a Detailing Appointment</h2>
 
-    <div class="section">
-        <h2>1. Vehicle Information</h2>
+    <div class="booking-progress" id="bookingProgress">
+
+    <div class="progress-step active" data-step="1">
+        <span class="step-number">1</span>
+        <span class="step-label">Vehicle</span>
+    </div>
+
+    <div class="progress-step" data-step="2">
+        <span class="step-number">2</span>
+        <span class="step-label">Service</span>
+    </div>
+
+    <div class="progress-step" data-step="3">
+        <span class="step-number">3</span>
+        <span class="step-label">Schedule</span>
+    </div>
+
+    <div class="progress-step" data-step="4">
+        <span class="step-number">4</span>
+        <span class="step-label">Contact</span>
+    </div>
+
+    <div class="progress-step" data-step="5">
+        <span class="step-number">5</span>
+        <span class="step-label">Review</span>
+    </div>
+
+</div>
+
+<p class="step-counter" id="stepCounter">Step 1 of 5</p>
+
+   <div class="section booking-step active-step" id="step1">
+    <h2>1. Vehicle Information</h2>
 
         <div class="form-group">
             <label for="year">Vehicle Year:</label>
@@ -188,97 +1750,228 @@
             <p class="hint" id="vehicleTypeHint">
                 Select your vehicle make and model to identify its type.
             </p>
-        </div>
-    </div>
+                </div>
 
-    <div class="section">
-        <h2>2. Select Detailing Service</h2>
+        <p class="step-error" id="step1Error"></p>
 
-        <div class="form-group">
-            <label for="packageId">Detailing Package:</label>
-
-            <select id="packageId" required>
-                <option value="">Select a detailing package</option>
-                <option value="1">Ceramic Package</option>
-                <option value="2">Full Interior</option>
-                <option value="3">Full Exterior</option>
-                <option value="4">Elite Package - Most Popular</option>
-                <option value="5">Premium Package</option>
-                <option value="6">Deluxe Package</option>
-            </select>
-        </div>
-
-        <div class="summary">
-            <h3 id="packageName">Select a package</h3>
-            <p id="packageDescription"></p>
-            <p id="packageDuration"></p>
-            <p id="packagePrice" class="price"></p>
-            <p id="packageMessage" class="error"></p>
-        </div>
-    </div>
-
-    <div class="section">
-        <h2>3. Select Appointment Date</h2>
-
-        <div class="form-group">
-            <label for="date">Appointment Date:</label>
-            <input type="date" id="date">
-        </div>
-
-        <button type="button"
-                class="primary-button"
-                onclick="loadAvailability()">
-            View Available Times
-        </button>
-
-        <h3>Available Times</h3>
-        <div id="availableTimes"></div>
-
-        <div id="selection" class="summary">
-            <h3>Selected Appointment</h3>
-            <p id="selectedDate"></p>
-            <p id="selectedTime"></p>
-            <p id="selectedPackage"></p>
-            <p id="selectedPrice"></p>
-
+        <div class="step-navigation">
             <button type="button"
                     class="primary-button"
-                    onclick="continueBooking()">
-                Continue Booking
+                    onclick="nextStep(1)">
+                Continue to Service
             </button>
         </div>
     </div>
 
-    <div id="bookingForm" class="section">
-        <h2>4. Customer Information</h2>
+    <div class="section booking-step" id="step2">
+    <h2>2. Select Detailing Service</h2>
 
-        <form id="appointmentForm">
+        <p class="hint">
+    Choose the detailing package that best fits your vehicle.
+    Prices are based on your selected vehicle type.
+</p>
+
+<div id="serviceCards" class="service-cards"></div>
+
+<div class="form-group" hidden>
+    <label for="packageId">Detailing Package:</label>
+
+    <select id="packageId" required>
+        <option value="">Select a detailing package</option>
+        <option value="1">Ceramic Package</option>
+        <option value="2">Full Interior</option>
+        <option value="3">Full Exterior</option>
+        <option value="4">Elite Package - Most Popular</option>
+        <option value="5">Premium Package</option>
+        <option value="6">Deluxe Package</option>
+    </select>
+</div>
+
+        <div class="summary service-selection-summary">
+    <div class="service-summary-label">
+        Service selection
+    </div>
+
+    <div class="service-summary-row">
+        <div>
+            <h3 id="packageName">Select a package</h3>
+            <p id="packageDuration"></p>
+        </div>
+
+        <p id="packagePrice" class="price"></p>
+    </div>
+
+    <p id="packageDescription" hidden></p>
+    <p id="packageMessage" class="error"></p>
+</div>
+
+        <p class="step-error" id="step2Error"></p>
+
+        <div class="step-navigation">
+            <button type="button"
+                    class="back-button"
+                    onclick="showStep(1)">
+                Back
+            </button>
+
+            <button type="button"
+                    class="primary-button"
+                    onclick="nextStep(2)">
+                Continue to Schedule
+            </button>
+        </div>
+    </div>
+
+   <div class="section booking-step" id="step3">
+    <h2>3. Schedule Your Appointment</h2>
+
+<p class="hint">
+    Select your preferred date and choose an available
+    appointment time.
+</p>
+
+<div class="booking-calendar">
+
+    <div class="booking-calendar-header">
+
+        <button type="button"
+                id="calendarPrevious"
+                class="calendar-nav-button"
+                aria-label="Previous month">
+            &#8249;
+        </button>
+
+        <h3 id="calendarMonth"></h3>
+
+        <button type="button"
+                id="calendarNext"
+                class="calendar-nav-button"
+                aria-label="Next month">
+            &#8250;
+        </button>
+
+    </div>
+
+    <div class="booking-calendar-weekdays">
+        <span>Sun</span>
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+    </div>
+
+    <div id="bookingCalendarDays"
+         class="booking-calendar-days">
+    </div>
+
+</div>
+
+<input type="date" id="date" hidden>
+
+<p id="calendarSelectedDate"
+   class="calendar-selected-date">
+    Please select an appointment date.
+</p>
+
+        <h3>Available Times</h3>
+        <div id="availableTimes"></div>
+
+       <div id="selection" class="summary appointment-summary">
+
+    <div class="appointment-summary-title">
+        ✓ Appointment selected
+    </div>
+
+    <div class="appointment-summary-schedule">
+        <p id="selectedDate"></p>
+        <p id="selectedTime"></p>
+        <p id="selectedDuration"></p>
+    </div>
+
+    <div class="appointment-summary-details">
+        <p id="selectedPackage"></p>
+        <p id="selectedPrice"></p>
+    </div>
+
+</div>
+
+        <p class="step-error" id="step3Error"></p>
+
+        <div class="step-navigation">
+            <button type="button"
+                    class="back-button"
+                    onclick="showStep(2)">
+                Back
+            </button>
+
+            <button type="button"
+                    class="primary-button"
+                    onclick="nextStep(3)">
+                Continue to Contact
+            </button>
+        </div>
+    </div>
+
+<div id="bookingForm" class="section booking-step" data-booking-step="4">
+
+    <h2>4. Your Contact Information</h2>
+
+    <p class="contact-intro">
+        Tell us how to contact you about your appointment.
+    </p>
+
+    <form id="appointmentForm">
+
+        <div class="contact-section">
+
+            <h3>Personal Information</h3>
 
             <div class="form-group">
-                <label for="name">Full Name:</label>
-                <input type="text" id="name" required>
+                <label for="name">Full Name</label>
+
+                <input type="text"
+                       id="name"
+                       placeholder="Enter your full name"
+                       autocomplete="name"
+                       required>
             </div>
 
             <div class="form-group">
-                <label for="email">Email:</label>
-                <input type="email" id="email" required>
+                <label for="email">Email Address</label>
+
+                <input type="email"
+                       id="email"
+                       placeholder="you@example.com"
+                       autocomplete="email"
+                       required>
             </div>
 
             <div class="form-group">
-                <label for="phoneNumber">Phone Number:</label>
-                <input type="tel" id="phoneNumber" required>
+                <label for="phoneNumber">Phone Number</label>
+
+                <input type="tel"
+                       id="phoneNumber"
+                       placeholder="(555) 123-4567"
+                       autocomplete="tel"
+                       required>
             </div>
 
-            <h2>Service Location</h2>
+        </div>
 
-            <p>
-                Enter the address where you want your
-                vehicle to be detailed.
+        <div class="contact-section">
+
+            <h3>Service Location</h3>
+
+            <p class="contact-description">
+                Enter the address where you would like
+                your vehicle to be detailed.
             </p>
 
             <div class="form-group">
                 <label for="serviceAddress">
-                    Service Address:
+                    Service Address
                 </label>
 
                 <input type="text"
@@ -288,978 +1981,1827 @@
                        required>
             </div>
 
-            <button type="submit"
-                    id="submitButton"
-                    class="primary-button">
-                Submit Appointment Request
+            <div class="location-notice">
+                Please make sure your vehicle is accessible
+                at the provided service location.
+            </div>
+
+        </div>
+
+        <p class="step-error" id="step4Error"></p>
+
+        <div class="step-navigation">
+
+            <button type="button"
+                    class="back-button"
+                    onclick="showStep(3)">
+                Back
             </button>
 
-            <p id="message" class="error" role="alert"></p>
-        </form>
+            <button type="button"
+                    class="primary-button"
+                    onclick="nextStep(4)">
+                Continue to Review
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+   <div id="step5" class="section booking-step">
+
+    <h2>5. Review Your Appointment</h2>
+
+    <p class="review-intro">
+        You're almost done! Please confirm your appointment
+        details before submitting your request.
+    </p>
+
+    <div class="review-details">
+
+        <!-- Vehicle Information -->
+
+        <div class="review-section">
+
+            <div class="review-section-header">
+                <h3>Vehicle Information</h3>
+
+                <button type="button"
+                        class="review-edit-button"
+                        onclick="showStep(1)">
+                    Edit
+                </button>
+            </div>
+
+            <p id="reviewVehicle" class="review-main"></p>
+            <p id="reviewVehicleType" class="review-secondary"></p>
+
+        </div>
+
+        <!-- Detailing Service -->
+
+        <div class="review-section">
+
+            <div class="review-section-header">
+                <h3>Detailing Service</h3>
+
+                <button type="button"
+                        class="review-edit-button"
+                        onclick="showStep(2)">
+                    Edit
+                </button>
+            </div>
+
+            <p id="reviewPackage" class="review-main"></p>
+            <p id="reviewDuration" class="review-secondary"></p>
+
+        </div>
+
+        <!-- Appointment Schedule -->
+
+        <div class="review-section">
+
+            <div class="review-section-header">
+                <h3>Appointment Schedule</h3>
+
+                <button type="button"
+                        class="review-edit-button"
+                        onclick="showStep(3)">
+                    Edit
+                </button>
+            </div>
+
+            <p id="reviewDate" class="review-main"></p>
+            <p id="reviewTime" class="review-secondary"></p>
+            <p id="reviewScheduleDuration"></p>
+
+        </div>
+
+        <!-- Customer Information -->
+
+        <div class="review-section">
+
+            <div class="review-section-header">
+                <h3>Contact Information</h3>
+
+                <button type="button"
+                        class="review-edit-button"
+                        onclick="showStep(4)">
+                    Edit
+                </button>
+            </div>
+
+            <p id="reviewName" class="review-main"></p>
+            <p id="reviewEmail" class="review-secondary"></p>
+            <p id="reviewPhone" class="review-secondary"></p>
+
+            <div class="review-address">
+                <span class="review-address-label">
+                    Service Location
+                </span>
+
+                <p id="reviewAddress"></p>
+            </div>
+
+        </div>
+
     </div>
 
-    <div id="confirmation" class="section">
-        <h2>Appointment Request Submitted!</h2>
+    <!-- Total Service Price -->
 
-        <p>Your appointment request is now Pending.</p>
-        <p>An employee will review your request.</p>
+    <div class="review-total">
 
-        <p id="confirmationId"></p>
-        <p id="confirmationPackage"></p>
-        <p id="confirmationPrice"></p>
-        <p id="confirmationDate"></p>
-        <p id="confirmationTime"></p>
-        <p id="confirmationAddress"></p>
+        <div>
+            <h3>Total Service Price</h3>
 
-        <button type="button" onclick="startNewBooking()">
-            Book Another Appointment
+            <p class="review-total-description">
+                Based on your vehicle and selected service.
+            </p>
+        </div>
+
+        <p id="reviewPrice" class="price"></p>
+
+    </div>
+
+    <!-- Appointment Confirmation Notice -->
+
+    <div class="review-notice">
+
+        <h3>What happens next?</h3>
+
+        <p>
+            Once you submit your appointment request,
+            our team will review it. Your appointment
+            will remain pending until it is confirmed.
+        </p>
+
+    </div>
+
+    <p id="message" class="error" role="alert"></p>
+
+    <div class="review-navigation">
+
+        <button type="submit"
+                form="appointmentForm"
+                id="submitButton"
+                class="primary-button">
+            Submit Appointment Request
         </button>
+
+        <button type="button"
+                class="back-button"
+                onclick="showStep(4)">
+            Back to Contact Information
+        </button>
+
     </div>
 
-    <script>
+</div>
+    <div id="confirmation" class="section">
 
-        // Vehicle catalog for automatic classification.
-        // Customers can enter an unlisted model manually.
+    <div class="confirmation-header">
 
-        const vehicles = {
-            "Acura": {
-                "Integra": "Sedan",
-                "TLX": "Sedan",
-                "RDX": "Small SUV",
-                "MDX": "Large SUV"
-            },
-            "BMW": {
-                "2 Series": "Coupe",
-                "3 Series": "Sedan",
-                "4 Series": "Coupe",
-                "5 Series": "Sedan",
-                "X1": "Small SUV",
-                "X3": "Small SUV",
-                "X5": "Large SUV",
-                "X7": "Large SUV"
-            },
-            "Chevrolet": {
-                "Malibu": "Sedan",
-                "Camaro": "Coupe",
-                "Corvette": "Coupe",
-                "Trax": "Small SUV",
-                "Equinox": "Small SUV",
-                "Blazer": "Small SUV",
-                "Traverse": "Large SUV",
-                "Tahoe": "Large SUV",
-                "Suburban": "Large SUV",
-                "Colorado": "Truck",
-                "Silverado": "Truck"
-            },
-            "Dodge": {
-                "Charger": "Sedan",
-                "Challenger": "Coupe",
-                "Durango": "Large SUV",
-                "Grand Caravan": "Van"
-            },
-            "Ford": {
-                "Mustang": "Coupe",
-                "Escape": "Small SUV",
-                "Bronco Sport": "Small SUV",
-                "Bronco": "Large SUV",
-                "Explorer": "Large SUV",
-                "Expedition": "Large SUV",
-                "Maverick": "Truck",
-                "Ranger": "Truck",
-                "F-150": "Truck",
-                "F-250": "Truck",
-                "Transit": "Van"
-            },
-            "Honda": {
-                "Civic": "Sedan",
-                "Accord": "Sedan",
-                "HR-V": "Small SUV",
-                "CR-V": "Small SUV",
-                "Passport": "Large SUV",
-                "Pilot": "Large SUV",
-                "Ridgeline": "Truck",
-                "Odyssey": "Van"
-            },
-            "Hyundai": {
-                "Elantra": "Sedan",
-                "Sonata": "Sedan",
-                "Venue": "Small SUV",
-                "Kona": "Small SUV",
-                "Tucson": "Small SUV",
-                "Santa Fe": "Large SUV",
-                "Palisade": "Large SUV",
-                "Santa Cruz": "Truck"
-            },
-            "Jeep": {
-                "Compass": "Small SUV",
-                "Cherokee": "Small SUV",
-                "Grand Cherokee": "Large SUV",
-                "Wrangler": "Large SUV",
-                "Wagoneer": "Large SUV",
-                "Gladiator": "Truck"
-            },
-            "Kia": {
-                "Forte": "Sedan",
-                "K4": "Sedan",
-                "K5": "Sedan",
-                "Seltos": "Small SUV",
-                "Sportage": "Small SUV",
-                "Sorento": "Large SUV",
-                "Telluride": "Large SUV",
-                "Carnival": "Van"
-            },
-            "Lexus": {
-                "IS": "Sedan",
-                "ES": "Sedan",
-                "RC": "Coupe",
-                "UX": "Small SUV",
-                "NX": "Small SUV",
-                "RX": "Large SUV",
-                "GX": "Large SUV",
-                "LX": "Large SUV"
-            },
-            "Mazda": {
-                "Mazda3": "Sedan",
-                "Mazda6": "Sedan",
-                "MX-5 Miata": "Coupe",
-                "CX-30": "Small SUV",
-                "CX-5": "Small SUV",
-                "CX-50": "Small SUV",
-                "CX-9": "Large SUV",
-                "CX-90": "Large SUV"
-            },
-            "Mercedes-Benz": {
-                "C-Class": "Sedan",
-                "E-Class": "Sedan",
-                "CLA": "Sedan",
-                "GLA": "Small SUV",
-                "GLB": "Small SUV",
-                "GLC": "Small SUV",
-                "GLE": "Large SUV",
-                "GLS": "Large SUV"
-            },
-            "Nissan": {
-                "Versa": "Sedan",
-                "Sentra": "Sedan",
-                "Altima": "Sedan",
-                "Maxima": "Sedan",
-                "Z": "Coupe",
-                "Kicks": "Small SUV",
-                "Rogue": "Small SUV",
-                "Murano": "Small SUV",
-                "Pathfinder": "Large SUV",
-                "Armada": "Large SUV",
-                "Frontier": "Truck",
-                "Titan": "Truck"
-            },
-            "Ram": {
-                "1500": "Truck",
-                "2500": "Truck",
-                "3500": "Truck",
-                "ProMaster": "Van"
-            },
-            "Subaru": {
-                "Impreza": "Sedan",
-                "Legacy": "Sedan",
-                "BRZ": "Coupe",
-                "Crosstrek": "Small SUV",
-                "Forester": "Small SUV",
-                "Outback": "Small SUV",
-                "Ascent": "Large SUV"
-            },
-            "Tesla": {
-                "Model 3": "Sedan",
-                "Model S": "Sedan",
-                "Model Y": "Small SUV",
-                "Model X": "Large SUV",
-                "Cybertruck": "Truck"
-            },
-            "Toyota": {
-                "Corolla": "Sedan",
-                "Camry": "Sedan",
-                "Prius": "Sedan",
-                "GR86": "Coupe",
-                "Supra": "Coupe",
-                "Corolla Cross": "Small SUV",
-                "RAV4": "Small SUV",
-                "Highlander": "Large SUV",
-                "Grand Highlander": "Large SUV",
-                "4Runner": "Large SUV",
-                "Sequoia": "Large SUV",
-                "Land Cruiser": "Large SUV",
-                "Tacoma": "Truck",
-                "Tundra": "Truck",
-                "Sienna": "Van"
-            },
-            "Volkswagen": {
-                "Jetta": "Sedan",
-                "Passat": "Sedan",
-                "Golf": "Sedan",
-                "Taos": "Small SUV",
-                "Tiguan": "Small SUV",
-                "Atlas": "Large SUV",
-                "ID.4": "Small SUV"
-            },
-            "Other": {}
-        };
+        <div class="confirmation-checkmark">
+            &#10003;
+        </div>
 
-        const packages = {
-            1: {
-                name: "Ceramic Package",
-                description: "Interior and exterior detailing, " +
-                    "paint decontamination, ceramic coating, " +
-                    "and exterior plastic protection.",
-                duration: 240,
-                prices: [199, 209, 229, null]
-            },
-            2: {
-                name: "Full Interior",
-                description: "Interior vacuum, surface cleaning, " +
-                    "shampoo, steam cleaning, leather treatment, " +
-                    "mats, and windows.",
-                duration: 120,
-                prices: [179, 189, 199, 229]
-            },
-            3: {
-                name: "Full Exterior",
-                description: "Exterior wash, bug removal, clay bar, " +
-                    "paint sealant, tires, and windows.",
-                duration: 120,
-                prices: [129, 139, 149, 159]
-            },
-            4: {
-                name: "Elite Package",
-                description: "Complete interior and exterior detail " +
-                    "with ceramic sealant, shampoo, steam cleaning, " +
-                    "and leather treatment.",
-                duration: 120,
-                prices: [279, 289, 319, 349]
-            },
-            5: {
-                name: "Premium Package",
-                description: "Exterior detail with ceramic sealant, " +
-                    "interior vacuum, mats, leather treatment, " +
-                    "and finishing touches.",
-                duration: 120,
-                prices: [199, 209, 229, 249]
-            },
-            6: {
-                name: "Deluxe Package",
-                description: "Exterior wash, clay treatment, " +
-                    "ceramic sealant, interior vacuum, " +
-                    "surface cleaning, and mats.",
-                duration: 120,
-                prices: [169, 179, 189, 219]
+        <h2>Appointment Request Received!</h2>
+
+        <p>
+            Thank you for choosing AutoDetail Flow.
+        </p>
+
+        <span class="confirmation-status">
+            Pending Confirmation
+        </span>
+
+    </div>
+
+    <div class="confirmation-reference">
+        <span>Appointment Reference</span>
+        <p id="confirmationId"></p>
+    </div>
+
+    <div class="confirmation-details">
+
+        <div class="confirmation-detail">
+            <h3>Vehicle Information</h3>
+            <p id="confirmationVehicle"></p>
+            <p id="confirmationVehicleType"></p>
+        </div>
+
+        <div class="confirmation-detail">
+            <h3>Detailing Service</h3>
+            <p id="confirmationPackage"></p>
+        </div>
+
+        <div class="confirmation-detail">
+            <h3>Appointment Schedule</h3>
+            <p id="confirmationDate"></p>
+            <p id="confirmationTime"></p>
+            <p id="confirmationDuration"></p>
+        </div>
+
+        <div class="confirmation-detail">
+            <h3>Service Location</h3>
+            <p id="confirmationAddress"></p>
+        </div>
+
+    </div>
+
+    <div class="confirmation-total">
+        <div>
+            <h3>Total Service Price</h3>
+            <p>Based on your selected service.</p>
+        </div>
+
+        <p id="confirmationPrice"></p>
+    </div>
+
+    <div class="confirmation-next">
+
+        <h3>What happens next?</h3>
+
+        <p>
+            Our team will review your appointment request.
+            Your appointment will remain pending until
+            it is confirmed.
+        </p>
+
+    </div>
+
+    <button type="button"
+            class="primary-button confirmation-new-button"
+            onclick="startNewBooking()">
+        Book Another Appointment
+    </button>
+
+</div>
+
+   <script>
+    const vehicles = {
+        "Acura": {
+            "Integra": "Sedan", "TLX": "Sedan",
+            "RDX": "Small SUV", "MDX": "Large SUV"
+        },
+        "BMW": {
+            "2 Series": "Coupe", "3 Series": "Sedan",
+            "4 Series": "Coupe", "5 Series": "Sedan",
+            "X1": "Small SUV", "X3": "Small SUV",
+            "X5": "Large SUV", "X7": "Large SUV"
+        },
+        "Chevrolet": {
+            "Malibu": "Sedan", "Camaro": "Coupe",
+            "Corvette": "Coupe", "Trax": "Small SUV",
+            "Equinox": "Small SUV", "Blazer": "Small SUV",
+            "Traverse": "Large SUV", "Tahoe": "Large SUV",
+            "Suburban": "Large SUV", "Colorado": "Truck",
+            "Silverado": "Truck"
+        },
+        "Dodge": {
+            "Charger": "Sedan", "Challenger": "Coupe",
+            "Durango": "Large SUV", "Grand Caravan": "Van"
+        },
+        "Ford": {
+            "Mustang": "Coupe", "Escape": "Small SUV",
+            "Bronco Sport": "Small SUV", "Bronco": "Large SUV",
+            "Explorer": "Large SUV", "Expedition": "Large SUV",
+            "Maverick": "Truck", "Ranger": "Truck",
+            "F-150": "Truck", "F-250": "Truck", "Transit": "Van"
+        },
+        "Honda": {
+            "Civic": "Sedan", "Accord": "Sedan",
+            "HR-V": "Small SUV", "CR-V": "Small SUV",
+            "Passport": "Large SUV", "Pilot": "Large SUV",
+            "Ridgeline": "Truck", "Odyssey": "Van"
+        },
+        "Hyundai": {
+            "Elantra": "Sedan", "Sonata": "Sedan",
+            "Venue": "Small SUV", "Kona": "Small SUV",
+            "Tucson": "Small SUV", "Santa Fe": "Large SUV",
+            "Palisade": "Large SUV", "Santa Cruz": "Truck"
+        },
+        "Jeep": {
+            "Compass": "Small SUV", "Cherokee": "Small SUV",
+            "Grand Cherokee": "Large SUV", "Wrangler": "Large SUV",
+            "Wagoneer": "Large SUV", "Gladiator": "Truck"
+        },
+        "Kia": {
+            "Forte": "Sedan", "K4": "Sedan", "K5": "Sedan",
+            "Seltos": "Small SUV", "Sportage": "Small SUV",
+            "Sorento": "Large SUV", "Telluride": "Large SUV",
+            "Carnival": "Van"
+        },
+        "Lexus": {
+            "IS": "Sedan", "ES": "Sedan", "RC": "Coupe",
+            "UX": "Small SUV", "NX": "Small SUV",
+            "RX": "Large SUV", "GX": "Large SUV",
+            "LX": "Large SUV"
+        },
+        "Mazda": {
+            "Mazda3": "Sedan", "Mazda6": "Sedan",
+            "MX-5 Miata": "Coupe", "CX-30": "Small SUV",
+            "CX-5": "Small SUV", "CX-50": "Small SUV",
+            "CX-9": "Large SUV", "CX-90": "Large SUV"
+        },
+        "Mercedes-Benz": {
+            "C-Class": "Sedan", "E-Class": "Sedan",
+            "CLA": "Sedan", "GLA": "Small SUV",
+            "GLB": "Small SUV", "GLC": "Small SUV",
+            "GLE": "Large SUV", "GLS": "Large SUV"
+        },
+        "Nissan": {
+            "Versa": "Sedan", "Sentra": "Sedan",
+            "Altima": "Sedan", "Maxima": "Sedan",
+            "Z": "Coupe", "Kicks": "Small SUV",
+            "Rogue": "Small SUV", "Murano": "Small SUV",
+            "Pathfinder": "Large SUV", "Armada": "Large SUV",
+            "Frontier": "Truck", "Titan": "Truck"
+        },
+        "Ram": {
+            "1500": "Truck", "2500": "Truck",
+            "3500": "Truck", "ProMaster": "Van"
+        },
+        "Subaru": {
+            "Impreza": "Sedan", "Legacy": "Sedan",
+            "BRZ": "Coupe", "Crosstrek": "Small SUV",
+            "Forester": "Small SUV", "Outback": "Small SUV",
+            "Ascent": "Large SUV"
+        },
+        "Tesla": {
+            "Model 3": "Sedan", "Model S": "Sedan",
+            "Model Y": "Small SUV", "Model X": "Large SUV",
+            "Cybertruck": "Truck"
+        },
+        "Toyota": {
+            "Corolla": "Sedan", "Camry": "Sedan",
+            "Prius": "Sedan", "GR86": "Coupe", "Supra": "Coupe",
+            "Corolla Cross": "Small SUV", "RAV4": "Small SUV",
+            "Highlander": "Large SUV",
+            "Grand Highlander": "Large SUV",
+            "4Runner": "Large SUV", "Sequoia": "Large SUV",
+            "Land Cruiser": "Large SUV", "Tacoma": "Truck",
+            "Tundra": "Truck", "Sienna": "Van"
+        },
+        "Volkswagen": {
+            "Jetta": "Sedan", "Passat": "Sedan",
+            "Golf": "Sedan", "Taos": "Small SUV",
+            "Tiguan": "Small SUV", "Atlas": "Large SUV",
+            "ID.4": "Small SUV"
+        },
+        "Other": {}
+    };
+
+    const packages = {
+        1: {
+            name: "Ceramic Package",
+            description: "Interior and exterior detailing, " +
+                "paint decontamination, ceramic coating, " +
+                "and exterior plastic protection.",
+            duration: 240,
+            prices: [199, 209, 229, null]
+        },
+        2: {
+            name: "Full Interior",
+            description: "Interior vacuum, surface cleaning, " +
+                "shampoo, steam cleaning, leather treatment, " +
+                "mats, and windows.",
+            duration: 120,
+            prices: [179, 189, 199, 229]
+        },
+        3: {
+            name: "Full Exterior",
+            description: "Exterior wash, bug removal, clay bar, " +
+                "paint sealant, tires, and windows.",
+            duration: 120,
+            prices: [129, 139, 149, 159]
+        },
+        4: {
+            name: "Elite Package",
+            description: "Complete interior and exterior detail " +
+                "with ceramic sealant, shampoo, steam cleaning, " +
+                "and leather treatment.",
+            duration: 120,
+            prices: [279, 289, 319, 349]
+        },
+        5: {
+            name: "Premium Package",
+            description: "Exterior detail with ceramic sealant, " +
+                "interior vacuum, mats, leather treatment, " +
+                "and finishing touches.",
+            duration: 120,
+            prices: [199, 209, 229, 249]
+        },
+        6: {
+            name: "Deluxe Package",
+            description: "Exterior wash, clay treatment, " +
+                "ceramic sealant, interior vacuum, " +
+                "surface cleaning, and mats.",
+            duration: 120,
+            prices: [169, 179, 189, 219]
+        }
+    };
+
+    let currentStep = 1;
+    let selectedDateTime = null;
+    let availabilityRequestId = 0;
+    let availableTimes = [];
+    let selectedBooking = null;
+    let submitting = false;
+    let bookingCompleted = false;
+
+    const dateInput = document.getElementById("date");
+    const yearInput = document.getElementById("year");
+    const makeInput = document.getElementById("make");
+    const modelInput = document.getElementById("model");
+    const manualModelInput = document.getElementById("manualModel");
+    const typeInput = document.getElementById("type");
+    const packageInput = document.getElementById("packageId");
+    const vehicleTypeHint = document.getElementById("vehicleTypeHint");
+    const appointmentForm = document.getElementById("appointmentForm");
+
+    function getStepElement(step) {
+        return document.getElementById("step" + step) ||
+            document.querySelector(
+                '.booking-step[data-booking-step="' + step + '"]'
+            ) ||
+            (step === 4
+                ? document.getElementById("bookingForm")
+                : null);
+    }
+
+    function updateProgress() {
+        const steps = document.querySelectorAll(".progress-step");
+
+        steps.forEach(function(step, index) {
+            const number = index + 1;
+
+            step.classList.toggle(
+                "active",
+                number === currentStep && !bookingCompleted
+            );
+
+            step.classList.toggle(
+                "completed",
+                number < currentStep || bookingCompleted
+            );
+
+            const circle = step.querySelector(".step-number");
+
+            if (circle) {
+                circle.textContent =
+                    number < currentStep || bookingCompleted
+                        ? "✓"
+                        : number;
             }
-        };
-
-        let selectedDateTime = null;
-        let availabilityRequestId = 0;
-        let availableTimes = [];
-        let selectedBooking = null;
-
-        const dateInput = document.getElementById("date");
-        const yearInput = document.getElementById("year");
-        const makeInput = document.getElementById("make");
-        const modelInput = document.getElementById("model");
-
-        const manualModelInput =
-            document.getElementById("manualModel");
-
-        const typeInput = document.getElementById("type");
-        const packageInput = document.getElementById("packageId");
-
-        const vehicleTypeHint =
-            document.getElementById("vehicleTypeHint");
-
-        const appointmentForm =
-            document.getElementById("appointmentForm");
-
-        function getToday() {
-            const today = new Date();
-            const year = today.getFullYear();
-
-            const month = String(
-                today.getMonth() + 1
-            ).padStart(2, "0");
-
-            const day = String(
-                today.getDate()
-            ).padStart(2, "0");
-
-            return year + "-" + month + "-" + day;
-        }
-
-        function populateYears() {
-            const currentYear = new Date().getFullYear();
-
-            for (let year = currentYear + 1;
-                 year >= 1980; year--) {
-
-                const option = document.createElement("option");
-                option.value = year;
-                option.textContent = year;
-                yearInput.appendChild(option);
-            }
-        }
-
-        function populateMakes() {
-            Object.keys(vehicles).sort().forEach(make => {
-                const option = document.createElement("option");
-                option.value = make;
-                option.textContent = make;
-                makeInput.appendChild(option);
-            });
-        }
-
-        function populateModels() {
-            modelInput.innerHTML =
-                '<option value="">Select model</option>';
-
-            modelInput.disabled = !makeInput.value;
-
-            typeInput.value = "";
-            typeInput.disabled = true;
-
-            vehicleTypeHint.textContent =
-                "Select your vehicle make and model to identify its type.";
-
-            const make = makeInput.value;
-
-            if (!make) {
-                updateManualModel();
-                return;
-            }
-
-            Object.keys(vehicles[make]).sort().forEach(model => {
-                const option = document.createElement("option");
-                option.value = model;
-                option.textContent = model;
-                modelInput.appendChild(option);
-            });
-
-            const otherOption = document.createElement("option");
-            otherOption.value = "Other";
-            otherOption.textContent = "Other / Model not listed";
-            modelInput.appendChild(otherOption);
-
-            updateManualModel();
-        }
-
-        function updateManualModel() {
-            const manual =
-                modelInput.value === "Other";
-
-            document.getElementById(
-                "manualModelGroup"
-            ).style.display = manual ? "block" : "none";
-
-            manualModelInput.required = manual;
-
-            if (!manual) {
-                manualModelInput.value = "";
-            }
-        }
-
-        // Automatically classify recognized vehicles.
-        // Only unlisted models allow manual type selection.
-
-        function updateVehicleType() {
-            const make = makeInput.value;
-            const model = modelInput.value;
-
-            typeInput.value = "";
-            typeInput.disabled = true;
-
-            if (make && model && model !== "Other") {
-
-                const detectedType = vehicles[make][model];
-
-                if (detectedType) {
-                    typeInput.value = detectedType;
-                    typeInput.disabled = true;
-
-                    vehicleTypeHint.textContent =
-                        "Vehicle type automatically identified. " +
-                        "This field cannot be changed.";
-                }
-
-            } else if (make && model === "Other") {
-
-                typeInput.disabled = false;
-
-                vehicleTypeHint.textContent =
-                    "Your vehicle model is not listed. " +
-                    "Please select the correct vehicle type.";
-
-            } else {
-
-                vehicleTypeHint.textContent =
-                    "Select your vehicle make and model " +
-                    "to identify its type.";
-            }
-
-            updateManualModel();
-            updatePackageSummary();
-        }
-
-        function getVehicleModel() {
-            if (modelInput.value === "Other") {
-                return manualModelInput.value.trim();
-            }
-
-            return modelInput.value;
-        }
-
-        function getPriceCategory(type) {
-            if (type === "Coupe" || type === "Sedan") {
-                return 0;
-            }
-
-            if (type === "Small SUV") {
-                return 1;
-            }
-
-            if (type === "Large SUV" || type === "Truck") {
-                return 2;
-            }
-
-            if (type === "Van") {
-                return 3;
-            }
-
-            return -1;
-        }
-
-        function getSelectedPrice() {
-            const packageId = Number(packageInput.value);
-            const selectedPackage = packages[packageId];
-            const category = getPriceCategory(typeInput.value);
-
-            if (!selectedPackage || category < 0) {
-                return null;
-            }
-
-            return selectedPackage.prices[category];
-        }
-
-        function formatPrice(price) {
-            return "$" + price.toFixed(2);
-        }
-
-        function updatePackageSummary() {
-            const packageId = Number(packageInput.value);
-            const selectedPackage = packages[packageId];
-
-            const name =
-                document.getElementById("packageName");
-
-            const description =
-                document.getElementById("packageDescription");
-
-            const duration =
-                document.getElementById("packageDuration");
-
-            const price =
-                document.getElementById("packagePrice");
-
-            const message =
-                document.getElementById("packageMessage");
-
-            name.textContent = "Select a package";
-            description.textContent = "";
-            duration.textContent = "";
-            price.textContent = "";
-            message.textContent = "";
-
-            if (!selectedPackage) {
-                return;
-            }
-
-            name.textContent = selectedPackage.name;
-
-            description.textContent =
-                selectedPackage.description;
-
-            duration.textContent =
-                "Duration: " +
-                (selectedPackage.duration / 60) +
-                " hours";
-
-            const category = getPriceCategory(typeInput.value);
-
-            if (category < 0) {
-                message.textContent =
-                    "Complete your vehicle information to see the price.";
-                return;
-            }
-
-            const calculatedPrice = getSelectedPrice();
-
-            if (calculatedPrice === null) {
-                message.textContent =
-                    "This package is not available for " +
-                    "your selected vehicle type.";
-                return;
-            }
-
-            price.textContent = formatPrice(calculatedPrice);
-        }
-
-        function formatTime(time) {
-            const hour = time.substring(11, 16);
-            const parts = hour.split(":");
-
-            const hours = Number(parts[0]);
-            const minutes = parts[1];
-
-            const hour12 = hours % 12 || 12;
-            const ampm = hours >= 12 ? "PM" : "AM";
-
-            return hour12 + ":" + minutes + " " + ampm;
-        }
-
-        function clearSelection() {
-            selectedDateTime = null;
-            selectedBooking = null;
-
-            document.getElementById(
-                "selection"
-            ).style.display = "none";
-
-            document.getElementById(
-                "bookingForm"
-            ).style.display = "none";
-
-            document.getElementById(
-                "message"
-            ).textContent = "";
-        }
-
-        function resetAvailability() {
-            availabilityRequestId++;
-            availableTimes = [];
-
-            clearSelection();
-
-            document.getElementById(
-                "availableTimes"
-            ).innerHTML = "";
-        }
-
-        function vehicleChanged() {
-            resetAvailability();
-            updatePackageSummary();
-        }
-
-        yearInput.addEventListener("change", vehicleChanged);
-
-        makeInput.addEventListener("change", function() {
-            populateModels();
-            vehicleChanged();
         });
 
-        modelInput.addEventListener("change", function() {
-            updateVehicleType();
-            resetAvailability();
-        });
+        const progressText =
+            document.getElementById("stepIndicator") ||
+            document.getElementById("stepText") ||
+            document.getElementById("stepCounter") ||
+            document.getElementById("progressText") ||
+            document.querySelector(".step-counter") ||
+            document.querySelector(".step-indicator") ||
+            document.querySelector(".step-text");
 
-        manualModelInput.addEventListener(
-            "input",
-            vehicleChanged
-        );
+        if (progressText) {
+            progressText.textContent = bookingCompleted
+                ? "Booking request submitted"
+                : "Step " + currentStep + " of 5";
+        }
+    }
 
-        typeInput.addEventListener("change", vehicleChanged);
-
-        packageInput.addEventListener("change", vehicleChanged);
-
-        dateInput.addEventListener("change", resetAvailability);
-
-        function validateVehicleAndPackage() {
-            if (!yearInput.value ||
-                !makeInput.value ||
-                !getVehicleModel() ||
-                !typeInput.value) {
-
-                return "Please complete your vehicle information.";
-            }
-
-            // Verify that a recognized vehicle has the correct type.
-
-            const make = makeInput.value;
-            const model = modelInput.value;
-
-            if (model !== "Other") {
-                const expectedType = vehicles[make][model];
-
-                if (expectedType !== typeInput.value) {
-                    return "The vehicle type does not match " +
-                           "the selected vehicle.";
-                }
-            }
-
-            if (!packageInput.value) {
-                return "Please select a detailing package.";
-            }
-
-            if (getSelectedPrice() === null) {
-                return "This detailing package is not available " +
-                       "for your vehicle.";
-            }
-
-            return "";
+    function showStep(step, scroll = true) {
+        if (step < 1 || step > 5 || submitting) {
+            return;
         }
 
-        async function loadAvailability() {
-            const container =
-                document.getElementById("availableTimes");
+        const target = getStepElement(step);
 
-            const requestId = ++availabilityRequestId;
-
-            clearSelection();
-
-            const validationError =
-                validateVehicleAndPackage();
-
-            if (validationError) {
-                container.textContent = validationError;
-                return;
-            }
-
-            const date = dateInput.value;
-
-            if (!date) {
-                container.textContent =
-                    "Please select a date.";
-                return;
-            }
-
-            if (date < getToday()) {
-                container.textContent =
-                    "Please select today or a future date.";
-                return;
-            }
-
-            const selectedPackage =
-                packages[Number(packageInput.value)];
-
-            const duration = selectedPackage.duration;
-
-            container.textContent = "Loading...";
-
-            try {
-                const response = await fetch(
-                    "/api/availability?date=" +
-                    encodeURIComponent(date) +
-                    "&duration=" +
-                    encodeURIComponent(duration)
-                );
-
-                if (!response.ok) {
-                    throw new Error(
-                        "Unable to load availability"
-                    );
-                }
-
-                const times = await response.json();
-
-                if (requestId !== availabilityRequestId) {
-                    return;
-                }
-
-                container.innerHTML = "";
-
-                const now = new Date();
-
-                availableTimes = times.filter(time => {
-                    return new Date(time) > now;
-                });
-
-                if (availableTimes.length === 0) {
-                    container.textContent =
-                        "No available times.";
-                    return;
-                }
-
-                availableTimes.forEach(time => {
-                    const button =
-                        document.createElement("button");
-
-                    button.type = "button";
-                    button.className = "time-slot";
-                    button.textContent = formatTime(time);
-
-                    button.onclick = function() {
-                        document.querySelectorAll(
-                            ".time-slot"
-                        ).forEach(slot => {
-                            slot.classList.remove("selected");
-                        });
-
-                        button.classList.add("selected");
-                        selectedDateTime = time;
-
-                        selectedBooking = {
-                            year: Number(yearInput.value),
-                            make: makeInput.value,
-                            model: getVehicleModel(),
-                            type: typeInput.value,
-                            packageId: Number(packageInput.value),
-                            price: getSelectedPrice(),
-                            dateTime: time
-                        };
-
-                        document.getElementById(
-                            "selectedDate"
-                        ).textContent = "Date: " + date;
-
-                        document.getElementById(
-                            "selectedTime"
-                        ).textContent =
-                            "Time: " + formatTime(time);
-
-                        document.getElementById(
-                            "selectedPackage"
-                        ).textContent =
-                            "Service: " + selectedPackage.name;
-
-                        document.getElementById(
-                            "selectedPrice"
-                        ).textContent =
-                            "Price: " +
-                            formatPrice(getSelectedPrice());
-
-                        document.getElementById(
-                            "selection"
-                        ).style.display = "block";
-
-                        document.getElementById(
-                            "bookingForm"
-                        ).style.display = "none";
-                    };
-
-                    container.appendChild(button);
-                });
-
-            } catch (error) {
-                if (requestId === availabilityRequestId) {
-                    container.textContent =
-                        "Error loading available times.";
-                }
-            }
+        if (!target) {
+            alert("Booking step " + step + " could not be found.");
+            return;
         }
 
-        function continueBooking() {
-            if (!selectedDateTime || !selectedBooking) {
-                alert("Please select an appointment time.");
-                return;
-            }
+        currentStep = step;
 
-            document.getElementById(
-                "bookingForm"
-            ).style.display = "block";
-
-            document.getElementById(
-                "bookingForm"
-            ).scrollIntoView({
-                behavior: "smooth"
+        document.querySelectorAll(".booking-step")
+            .forEach(function(section) {
+                section.style.display = "none";
+                section.classList.remove("active");
             });
-        }
 
-        appointmentForm.addEventListener(
-            "submit",
-            async function(event) {
-                event.preventDefault();
+        target.style.display = "block";
+        target.classList.add("active");
 
-                const message =
-                    document.getElementById("message");
+        updateProgress();
 
-                if (!selectedDateTime || !selectedBooking) {
-                    message.textContent =
-                        "Please select an appointment time.";
-                    return;
-                }
-
-                const validationError =
-                    validateVehicleAndPackage();
-
-                if (validationError) {
-                    message.textContent = validationError;
-                    return;
-                }
-
-                const submitButton =
-                    document.getElementById("submitButton");
-
-                const bookedDateTime =
-                    selectedBooking.dateTime;
-
-                const serviceAddress =
-                    document.getElementById(
-                        "serviceAddress"
-                    ).value.trim();
-
-                if (!serviceAddress) {
-                    message.textContent =
-                        "Please enter a service address.";
-                    return;
-                }
-
-                const request = {
-                    name: document.getElementById(
-                        "name"
-                    ).value.trim(),
-
-                    email: document.getElementById(
-                        "email"
-                    ).value.trim(),
-
-                    phoneNumber: document.getElementById(
-                        "phoneNumber"
-                    ).value.trim(),
-
-                    year: selectedBooking.year,
-                    make: selectedBooking.make,
-                    model: selectedBooking.model,
-                    type: selectedBooking.type,
-
-                    serviceAddress: serviceAddress,
-
-                    packageId: selectedBooking.packageId,
-                    appointmentDateTime: bookedDateTime
-                };
-
-                submitButton.disabled = true;
-                message.textContent = "Submitting request...";
-
-                try {
-                    const response = await fetch(
-                        "/api/appointments",
-                        {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json"
-                            },
-                            body: JSON.stringify(request)
-                        }
-                    );
-
-                    const result = await response.json();
-
-                    if (!response.ok) {
-                        throw new Error(
-                            result.message ||
-                            "Unable to submit appointment"
-                        );
-                    }
-
-                    document.getElementById(
-                        "confirmationId"
-                    ).textContent =
-                        "Appointment ID: " +
-                        result.appointmentId;
-
-                    document.getElementById(
-                        "confirmationPackage"
-                    ).textContent =
-                        "Service: " + result.packageName;
-
-                    document.getElementById(
-                        "confirmationPrice"
-                    ).textContent =
-                        "Price: " +
-                        formatPrice(Number(result.price));
-
-                    document.getElementById(
-                        "confirmationDate"
-                    ).textContent =
-                        "Date: " +
-                        bookedDateTime.substring(0, 10);
-
-                    document.getElementById(
-                        "confirmationTime"
-                    ).textContent =
-                        "Time: " + formatTime(bookedDateTime);
-
-                    document.getElementById(
-                        "confirmationAddress"
-                    ).textContent =
-                        "Service Address: " + serviceAddress;
-
-                    document.getElementById(
-                        "confirmation"
-                    ).style.display = "block";
-
-                    document.getElementById(
-                        "bookingForm"
-                    ).style.display = "none";
-
-                    document.getElementById(
-                        "selection"
-                    ).style.display = "none";
-
-                    document.getElementById(
-                        "availableTimes"
-                    ).innerHTML = "";
-
-                    appointmentForm.reset();
-                    selectedDateTime = null;
-                    selectedBooking = null;
-
-                    document.getElementById(
-                        "confirmation"
-                    ).scrollIntoView({
-                        behavior: "smooth"
-                    });
-
-                } catch (error) {
-                    message.textContent = error.message;
-
-                } finally {
-                    submitButton.disabled = false;
-                }
-            }
-        );
-
-        function startNewBooking() {
-            document.getElementById(
-                "confirmation"
-            ).style.display = "none";
-
-            resetAvailability();
-
-            yearInput.value = "";
-            makeInput.value = "";
-            populateModels();
-
-            typeInput.value = "";
-            typeInput.disabled = true;
-
-            packageInput.value = "";
-            dateInput.value = "";
-
-            vehicleTypeHint.textContent =
-                "Select your vehicle make and model to identify its type.";
-
-            updatePackageSummary();
-
+        if (scroll) {
             window.scrollTo({
                 top: 0,
                 behavior: "smooth"
             });
         }
+    }
 
-        // Initialize booking page
+    function showStepError(message) {
+        const section = getStepElement(currentStep);
 
-        populateYears();
-        populateMakes();
+        if (!section) {
+            return;
+        }
 
+        let error = section.querySelector(".navigation-error");
+
+        if (!error) {
+            error = document.createElement("p");
+            error.className = "error navigation-error";
+            error.setAttribute("role", "alert");
+            section.appendChild(error);
+        }
+
+        error.textContent = message;
+    }
+
+    function clearStepErrors() {
+        document.querySelectorAll(".navigation-error")
+            .forEach(function(error) {
+                error.textContent = "";
+            });
+    }
+
+    function validateVehicle() {
+        if (!yearInput.value ||
+            !makeInput.value ||
+            !getVehicleModel() ||
+            !typeInput.value) {
+
+            return "Please complete your vehicle information.";
+        }
+
+        if (modelInput.value !== "Other") {
+            const expectedType =
+                vehicles[makeInput.value][modelInput.value];
+
+            if (expectedType !== typeInput.value) {
+                return "The vehicle type does not match the selected vehicle.";
+            }
+        }
+
+        return "";
+    }
+
+    function validateVehicleAndPackage() {
+        const vehicleError = validateVehicle();
+
+        if (vehicleError) {
+            return vehicleError;
+        }
+
+        if (!packages[Number(packageInput.value)]) {
+            return "Please select a detailing package.";
+        }
+
+        if (getSelectedPrice() === null) {
+            return "This detailing package is not available for your vehicle.";
+        }
+
+        return "";
+    }
+
+    function validateSchedule() {
+        const error = validateVehicleAndPackage();
+
+        if (error) {
+            return error;
+        }
+
+        if (!selectedDateTime || !selectedBooking) {
+            return "Please select an appointment time.";
+        }
+
+        if (!availableTimes.includes(selectedDateTime)) {
+            return "Please select an available appointment time.";
+        }
+
+        if (new Date(selectedDateTime) <= new Date()) {
+            return "Please select a future appointment time.";
+        }
+
+        return "";
+    }
+
+    function validateContact() {
+        const fields = [
+            "name",
+            "email",
+            "phoneNumber",
+            "serviceAddress"
+        ];
+
+        for (const id of fields) {
+            const field = document.getElementById(id);
+
+            if (!field.value.trim()) {
+                field.focus();
+                return "Please complete all contact and address fields.";
+            }
+
+            if (!field.checkValidity()) {
+                field.reportValidity();
+                return "Please enter valid contact information.";
+            }
+        }
+
+        return "";
+    }
+
+    function nextStep(step) {
+        if (submitting || bookingCompleted) {
+            return;
+        }
+
+        clearStepErrors();
+
+        let error = "";
+
+        if (currentStep === 1) {
+            error = validateVehicle();
+        } else if (currentStep === 2) {
+            error = validateVehicleAndPackage();
+        } else if (currentStep === 3) {
+            error = validateSchedule();
+        } else if (currentStep === 4) {
+            error = validateContact();
+        }
+
+        if (error) {
+            showStepError(error);
+            return;
+        }
+
+        if (currentStep === 4) {
+            updateReview();
+        }
+
+        if (currentStep < 5) {
+            showStep(currentStep + 1);
+        }
+    }
+
+    function previousStep() {
+        if (submitting || bookingCompleted) {
+            return;
+        }
+
+        clearStepErrors();
+
+        if (currentStep > 1) {
+            showStep(currentStep - 1);
+        }
+    }
+
+    function prevStep() {
+        previousStep();
+    }
+
+    function getToday() {
+        const today = new Date();
+
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1)
+            .padStart(2, "0");
+        const day = String(today.getDate())
+            .padStart(2, "0");
+
+        return year + "-" + month + "-" + day;
+    }
+
+    function populateYears() {
+        const currentYear = new Date().getFullYear();
+
+        for (let year = currentYear + 1; year >= 1980; year--) {
+            const option = document.createElement("option");
+
+            option.value = year;
+            option.textContent = year;
+
+            yearInput.appendChild(option);
+        }
+    }
+
+    function populateMakes() {
+        Object.keys(vehicles).sort().forEach(function(make) {
+            const option = document.createElement("option");
+
+            option.value = make;
+            option.textContent = make;
+
+            makeInput.appendChild(option);
+        });
+    }
+
+    function populateModels() {
+        modelInput.innerHTML =
+            '<option value="">Select model</option>';
+
+        modelInput.disabled = !makeInput.value;
+
+        typeInput.value = "";
         typeInput.disabled = true;
+
+        vehicleTypeHint.textContent =
+            "Select your vehicle make and model to identify its type.";
+
+        const make = makeInput.value;
+
+        if (!make) {
+            updateManualModel();
+            return;
+        }
+
+        Object.keys(vehicles[make]).sort().forEach(function(model) {
+            const option = document.createElement("option");
+
+            option.value = model;
+            option.textContent = model;
+
+            modelInput.appendChild(option);
+        });
+
+        const otherOption = document.createElement("option");
+
+        otherOption.value = "Other";
+        otherOption.textContent = "Other / Model not listed";
+
+        modelInput.appendChild(otherOption);
+
+        updateManualModel();
+    }
+
+    function updateManualModel() {
+        const manual = modelInput.value === "Other";
+
+        document.getElementById("manualModelGroup")
+            .style.display = manual ? "block" : "none";
+
+        manualModelInput.required = manual;
+
+        if (!manual) {
+            manualModelInput.value = "";
+        }
+    }
+
+    function updateVehicleType() {
+        const make = makeInput.value;
+        const model = modelInput.value;
+
+        typeInput.value = "";
+        typeInput.disabled = true;
+
+        if (make && model && model !== "Other") {
+            const detectedType = vehicles[make][model];
+
+            if (detectedType) {
+                typeInput.value = detectedType;
+
+                vehicleTypeHint.textContent =
+                    "Vehicle type automatically identified. " +
+                    "This field cannot be changed.";
+            }
+
+        } else if (make && model === "Other") {
+            typeInput.disabled = false;
+
+            vehicleTypeHint.textContent =
+                "Your vehicle model is not listed. " +
+                "Please select the correct vehicle type.";
+
+        } else {
+            vehicleTypeHint.textContent =
+                "Select your vehicle make and model " +
+                "to identify its type.";
+        }
+
+        updateManualModel();
+        updatePackageSummary();
+    }
+
+    function getVehicleModel() {
+        if (modelInput.value === "Other") {
+            return manualModelInput.value.trim();
+        }
+
+        return modelInput.value;
+    }
+
+    function getPriceCategory(type) {
+        if (type === "Coupe" || type === "Sedan") {
+            return 0;
+        }
+
+        if (type === "Small SUV") {
+            return 1;
+        }
+
+        if (type === "Large SUV" || type === "Truck") {
+            return 2;
+        }
+
+        if (type === "Van") {
+            return 3;
+        }
+
+        return -1;
+    }
+
+    function getSelectedPrice() {
+        const selectedPackage =
+            packages[Number(packageInput.value)];
+
+        const category = getPriceCategory(typeInput.value);
+
+        if (!selectedPackage || category < 0) {
+            return null;
+        }
+
+        return selectedPackage.prices[category];
+    }
+
+    function formatPrice(price) {
+        return "$" + price.toFixed(2);
+    }
+
+    function updatePackageSummary() {
+        const selectedPackage =
+            packages[Number(packageInput.value)];
+
+        const name = document.getElementById("packageName");
+        const description = document.getElementById("packageDescription");
+        const duration = document.getElementById("packageDuration");
+        const price = document.getElementById("packagePrice");
+        const message = document.getElementById("packageMessage");
+
+        name.textContent = "Select a package";
+        description.textContent = "";
+        duration.textContent = "";
+        price.textContent = "";
+        message.textContent = "";
+
+        if (!selectedPackage) {
+            return;
+        }
+
+        name.textContent = selectedPackage.name;
+        description.textContent = selectedPackage.description;
+
+        duration.textContent =
+            "Duration: " +
+            selectedPackage.duration / 60 +
+            " hours";
+
+        if (getPriceCategory(typeInput.value) < 0) {
+            message.textContent =
+                "Complete your vehicle information to see the price.";
+            return;
+        }
+
+        const calculatedPrice = getSelectedPrice();
+
+        if (calculatedPrice === null) {
+            message.textContent =
+                "This package is not available for your selected vehicle type.";
+            return;
+        }
+
+        price.textContent = formatPrice(calculatedPrice);
+    }
+
+    function formatTime(time) {
+        const parts = time.substring(11, 16).split(":");
+
+        const hours = Number(parts[0]);
+        const minutes = parts[1];
+        const hour12 = hours % 12 || 12;
+        const ampm = hours >= 12 ? "PM" : "AM";
+
+        return hour12 + ":" + minutes + " " + ampm;
+    }
+
+    function formatDate(date) {
+        return new Date(date.substring(0, 10) + "T12:00:00")
+            .toLocaleDateString("en-US", {
+                month: "long",
+                day: "numeric",
+                year: "numeric"
+            });
+    }
+
+    function clearSelection() {
+        selectedDateTime = null;
+        selectedBooking = null;
+
+        document.getElementById("selection")
+            .style.display = "none";
+
+        document.getElementById("message")
+            .textContent = "";
+
+        document.querySelectorAll(".time-slot")
+            .forEach(function(slot) {
+                slot.classList.remove("selected");
+            });
+    }
+
+    function resetAvailability() {
+        availabilityRequestId++;
+        availableTimes = [];
+
+        clearSelection();
+
+        document.getElementById("availableTimes")
+            .innerHTML = "";
+    }
+
+    function vehicleChanged() {
+        resetAvailability();
+        updatePackageSummary();
+        clearStepErrors();
+    }
+
+    yearInput.addEventListener("change", vehicleChanged);
+
+    makeInput.addEventListener("change", function() {
+        populateModels();
+        vehicleChanged();
+    });
+
+    modelInput.addEventListener("change", function() {
+        updateVehicleType();
+        resetAvailability();
+        clearStepErrors();
+    });
+
+    manualModelInput.addEventListener("input", vehicleChanged);
+    typeInput.addEventListener("change", vehicleChanged);
+    packageInput.addEventListener("change", vehicleChanged);
+
+    dateInput.addEventListener("change", function() {
+        resetAvailability();
+        clearStepErrors();
+    });
+
+    async function loadAvailability() {
+        const container =
+            document.getElementById("availableTimes");
+
+        const requestId = ++availabilityRequestId;
+
+        availableTimes = [];
+        clearSelection();
+        clearStepErrors();
+
+        const validationError = validateVehicleAndPackage();
+
+        if (validationError) {
+            container.textContent = validationError;
+            return;
+        }
+
+        const date = dateInput.value;
+
+        if (!date) {
+            container.textContent = "Please select a date.";
+            return;
+        }
+
+        if (date < getToday()) {
+            container.textContent =
+                "Please select today or a future date.";
+            return;
+        }
+
+        const selectedPackage =
+            packages[Number(packageInput.value)];
+
+        const duration = selectedPackage.duration;
+
+        container.textContent = "Loading available times...";
+
+        try {
+            const response = await fetch(
+                "/api/availability?date=" +
+                encodeURIComponent(date) +
+                "&duration=" +
+                encodeURIComponent(duration),
+                { cache: "no-store" }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load availability");
+            }
+
+            const times = await response.json();
+
+            if (requestId !== availabilityRequestId) {
+                return;
+            }
+
+            container.innerHTML = "";
+
+            const now = new Date();
+
+            availableTimes = times.filter(function(time) {
+                return new Date(time) > now;
+            });
+
+            if (availableTimes.length === 0) {
+                container.textContent = "No available times.";
+                return;
+            }
+
+            availableTimes.forEach(function(time) {
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className = "time-slot";
+                button.textContent = formatTime(time);
+
+                button.onclick = function() {
+                    document.querySelectorAll(".time-slot")
+                        .forEach(function(slot) {
+                            slot.classList.remove("selected");
+                        });
+
+                    button.classList.add("selected");
+
+                    selectedDateTime = time;
+
+                    selectedBooking = {
+                        year: Number(yearInput.value),
+                        make: makeInput.value,
+                        model: getVehicleModel(),
+                        type: typeInput.value,
+                        packageId: Number(packageInput.value),
+                        price: getSelectedPrice(),
+                        dateTime: time
+                    };
+
+                    const startTime = new Date(time);
+
+const endTime = new Date(
+    startTime.getTime() + duration * 60000
+);
+
+document.getElementById("selectedDate")
+    .textContent = startTime.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+    });
+
+document.getElementById("selectedTime")
+    .textContent =
+        formatTime(time) + " – " +
+        endTime.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit"
+        });
+
+document.getElementById("selectedDuration")
+    .textContent = "Duration: " + (duration / 60) + " hours";
+
+document.getElementById("selectedPackage")
+    .textContent = selectedPackage.name;
+
+document.getElementById("selectedPrice")
+    .textContent = formatPrice(getSelectedPrice());
+
+                    document.getElementById("selection")
+                        .style.display = "block";
+
+                    clearStepErrors();
+                };
+
+                container.appendChild(button);
+            });
+
+        } catch (error) {
+            if (requestId === availabilityRequestId) {
+                container.textContent =
+                    "Error loading available times.";
+            }
+        }
+    }
+
+    function continueBooking() {
+        if (currentStep === 3) {
+            nextStep(3);
+        }
+    }
+
+   function updateReview() {
+    if (!selectedBooking) {
+        return;
+    }
+
+    const selectedPackage =
+        packages[selectedBooking.packageId];
+
+    const startTime = new Date(selectedBooking.dateTime);
+
+    const endTime = new Date(
+        startTime.getTime() +
+        selectedPackage.duration * 60000
+    );
+
+    const fullDate = startTime.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+    });
+
+    const timeOptions = {
+        hour: "numeric",
+        minute: "2-digit"
+    };
+
+    const timeRange =
+        startTime.toLocaleTimeString("en-US", timeOptions) +
+        " – " +
+        endTime.toLocaleTimeString("en-US", timeOptions);
+
+    const durationText =
+        selectedPackage.duration / 60 + " hours";
+
+    const reviewValues = {
+        reviewVehicle:
+            selectedBooking.year + " " +
+            selectedBooking.make + " " +
+            selectedBooking.model,
+
+        reviewVehicleType: selectedBooking.type,
+        reviewType: selectedBooking.type,
+
+        reviewService: selectedPackage.name,
+        reviewPackage: selectedPackage.name,
+
+        reviewDuration: durationText,
+
+        reviewDate: fullDate,
+
+        reviewTime: timeRange,
+
+        reviewScheduleDuration:
+            "Duration: " + durationText,
+
+        reviewName:
+            document.getElementById("name").value.trim(),
+
+        reviewEmail:
+            document.getElementById("email").value.trim(),
+
+        reviewPhone:
+            document.getElementById("phoneNumber").value.trim(),
+
+        reviewPhoneNumber:
+            document.getElementById("phoneNumber").value.trim(),
+
+        reviewAddress:
+            document.getElementById("serviceAddress").value.trim(),
+
+        reviewServiceAddress:
+            document.getElementById("serviceAddress").value.trim(),
+
+        reviewPrice:
+            formatPrice(selectedBooking.price),
+
+        reviewTotal:
+            formatPrice(selectedBooking.price)
+    };
+
+    Object.keys(reviewValues).forEach(function(id) {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = reviewValues[id];
+        }
+    });
+}
+
+    function reviewBooking() {
+        if (currentStep === 4) {
+            nextStep(4);
+        }
+    }
+
+    async function submitBooking(event) {
+    if (event) {
+        event.preventDefault();
+    }
+
+    if (submitting || bookingCompleted) {
+        return;
+    }
+
+    if (currentStep === 4) {
+        nextStep(4);
+        return;
+    }
+
+    if (currentStep !== 5) {
+        return;
+    }
+
+    clearStepErrors();
+
+    const scheduleError = validateSchedule();
+
+    if (scheduleError) {
+        showStep(3);
+        showStepError(scheduleError);
+        return;
+    }
+
+    const contactError = validateContact();
+
+    if (contactError) {
+        showStep(4);
+        showStepError(contactError);
+        return;
+    }
+
+    const bookedDateTime = selectedBooking.dateTime;
+
+    const serviceAddress =
+        document.getElementById("serviceAddress").value.trim();
+
+    const request = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phoneNumber:
+            document.getElementById("phoneNumber").value.trim(),
+
+        year: selectedBooking.year,
+        make: selectedBooking.make,
+        model: selectedBooking.model,
+        type: selectedBooking.type,
+        serviceAddress: serviceAddress,
+        packageId: selectedBooking.packageId,
+        appointmentDateTime: bookedDateTime
+    };
+
+    const reviewSection = getStepElement(5);
+
+    const buttons = reviewSection.querySelectorAll("button");
+
+    submitting = true;
+
+    buttons.forEach(function(button) {
+        button.disabled = true;
+    });
+
+    showStepError("Submitting request...");
+
+    try {
+        const response = await fetch("/api/appointments", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(request)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || "Unable to submit appointment"
+            );
+        }
+
+        bookingCompleted = true;
+
+        const selectedPackage = packages[request.packageId];
+
+        const duration = Number(
+            result.duration || selectedPackage.duration
+        );
+
+        const startTime = new Date(bookedDateTime);
+
+        const endTime = new Date(
+            startTime.getTime() + duration * 60000
+        );
+
+        const fullDate = startTime.toLocaleDateString("en-US", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+        });
+
+        const timeOptions = {
+            hour: "numeric",
+            minute: "2-digit"
+        };
+
+        const timeRange =
+            startTime.toLocaleTimeString("en-US", timeOptions) +
+            " – " +
+            endTime.toLocaleTimeString("en-US", timeOptions);
+
+        const confirmationValues = {
+            confirmationId:
+                "#" + result.appointmentId,
+
+            confirmationVehicle:
+                request.year + " " +
+                request.make + " " +
+                request.model,
+
+            confirmationVehicleType:
+                request.type,
+
+            confirmationPackage:
+                result.packageName,
+
+            confirmationDuration:
+                "Duration: " + duration / 60 + " hours",
+
+            confirmationPrice:
+                formatPrice(Number(result.price)),
+
+            confirmationDate:
+                fullDate,
+
+            confirmationTime:
+                timeRange,
+
+            confirmationName:
+                request.name,
+
+            confirmationEmail:
+                request.email,
+
+            confirmationPhone:
+                request.phoneNumber,
+
+            confirmationAddress:
+                serviceAddress
+        };
+
+        Object.keys(confirmationValues).forEach(function(id) {
+            const element = document.getElementById(id);
+
+            if (element) {
+                element.textContent = confirmationValues[id];
+            }
+        });
+
+        document.querySelectorAll(".booking-step")
+            .forEach(function(section) {
+                section.style.display = "none";
+                section.classList.remove("active");
+            });
+
+        document.getElementById("confirmation")
+            .style.display = "block";
+
+        appointmentForm.reset();
+        resetAvailability();
+        clearStepErrors();
+        updateProgress();
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+        if (bookingCompleted) {
+            showStepError(
+                "Your appointment was submitted, but the confirmation screen could not be displayed."
+            );
+        } else {
+            showStepError(error.message);
+        }
+
+    } finally {
+        submitting = false;
+
+        buttons.forEach(function(button) {
+            button.disabled = false;
+        });
+    }
+}
+
+    function submitAppointment(event) {
+        return submitBooking(event);
+    }
+
+    appointmentForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        if (currentStep === 4) {
+            nextStep(4);
+        } else if (currentStep === 5) {
+            submitBooking();
+        }
+    });
+
+    function startNewBooking() {
+        if (submitting) {
+            return;
+        }
+
+        bookingCompleted = false;
+
+        document.getElementById("confirmation")
+            .style.display = "none";
+
+        appointmentForm.reset();
+        resetAvailability();
+
+        yearInput.value = "";
+        makeInput.value = "";
+
+        populateModels();
+
+        typeInput.value = "";
+        typeInput.disabled = true;
+
+        packageInput.value = "";
+        dateInput.value = "";
         dateInput.min = getToday();
 
-        updatePackageSummary();
+        // Reset the booking calendar to the current month.
+    bookingCalendarMonth = new Date();
+    bookingCalendarMonth.setDate(1);
+    bookingCalendarMonth.setHours(0, 0, 0, 0);
 
-    </script>
+    renderBookingCalendar();
+
+        updateVehicleSelectionSummary();
+    updatePackageSummary();
+    clearStepErrors();
+
+showStep(1);
+    }
+
+    // Initialize booking page.
+
+    populateYears();
+    populateMakes();
+
+    typeInput.disabled = true;
+    dateInput.min = getToday();
+
+    updatePackageSummary();
+
+    showStep(1, false);
+
+    // Display a summary of the selected vehicle
+const vehicleSummary = document.createElement("div");
+
+vehicleSummary.className = "summary";
+vehicleSummary.style.display = "none";
+vehicleSummary.style.marginTop = "20px";
+vehicleSummary.style.marginBottom = "20px";
+vehicleSummary.setAttribute("aria-live", "polite");
+
+const vehicleSummaryTitle = document.createElement("strong");
+vehicleSummaryTitle.textContent = "✓ Vehicle selected";
+
+const vehicleSummaryName = document.createElement("p");
+const vehicleSummaryType = document.createElement("p");
+
+vehicleSummary.appendChild(vehicleSummaryTitle);
+vehicleSummary.appendChild(vehicleSummaryName);
+vehicleSummary.appendChild(vehicleSummaryType);
+
+const vehicleContinueButton = Array.from(
+    document.querySelectorAll("button")
+).find(button =>
+    button.textContent.trim() === "Continue to Service"
+);
+
+if (vehicleContinueButton) {
+    vehicleContinueButton.parentElement.before(vehicleSummary);
+}
+
+function updateVehicleSelectionSummary() {
+    const year = yearInput.value;
+    const make = makeInput.value;
+    const model = getVehicleModel();
+    const type = typeInput.value;
+
+    if (!year || !make || !model || !type) {
+        vehicleSummary.style.display = "none";
+        return;
+    }
+
+    vehicleSummaryName.textContent =
+        year + " " + make + " " + model;
+
+    vehicleSummaryType.textContent =
+        "Vehicle type: " + type;
+
+    vehicleSummary.style.display = "block";
+}
+
+[
+    yearInput,
+    makeInput,
+    modelInput,
+    typeInput,
+    manualModelInput
+].forEach(input => {
+    input.addEventListener(
+        "change",
+        updateVehicleSelectionSummary
+    );
+
+    input.addEventListener(
+        "input",
+        updateVehicleSelectionSummary
+    );
+});
+
+updateVehicleSelectionSummary();
+
+// Generate service selection cards
+function renderServiceCards() {
+        const summaryLabel = document.querySelector(
+        ".service-summary-label"
+    );
+
+    const selectedService = packages[packageInput.value];
+    const selectedCategory = getPriceCategory(typeInput.value);
+
+    const validSelection = selectedService &&
+        selectedCategory >= 0 &&
+        selectedService.prices[selectedCategory] != null;
+
+    summaryLabel.textContent = validSelection
+        ? "✓ Service selected"
+        : "Service selection";
+    const container = document.getElementById("serviceCards");
+    const category = getPriceCategory(typeInput.value);
+
+    container.innerHTML = "";
+
+    const sortedPackages = Object.entries(packages).sort((a, b) => {
+    const priceA = a[1].prices[category] ?? Infinity;
+    const priceB = b[1].prices[category] ?? Infinity;
+
+    return priceA - priceB;
+});
+
+sortedPackages.forEach(([id, service]) => {
+
+        const price = category >= 0
+            ? service.prices[category]
+            : null;
+
+        const unavailable = price === null;
+        const selected = packageInput.value === id && !unavailable;
+
+        const card = document.createElement("button");
+
+        card.type = "button";
+        card.className = "service-card";
+        card.disabled = unavailable;
+
+        card.setAttribute("aria-pressed", String(selected));
+
+        if (selected) {
+            card.classList.add("selected");
+        }
+
+        card.innerHTML = `
+            <span class="service-card-header">
+                <span class="service-card-name">
+                    ${service.name}
+                </span>
+
+                <span class="service-card-check">
+                    ✓
+                </span>
+            </span>
+
+            ${id === "4" ? `
+                <span class="service-card-popular">
+                    MOST POPULAR
+                </span>
+            ` : ""}
+
+            <span class="service-card-description">
+                ${service.description}
+            </span>
+
+            <span class="service-card-duration">
+                Duration: ${service.duration / 60} hours
+            </span>
+
+            <span class="service-card-price">
+                ${unavailable
+                    ? "Unavailable"
+                    : formatPrice(price)}
+            </span>
+        `;
+
+        card.addEventListener("click", function() {
+
+            packageInput.value = id;
+
+            packageInput.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+
+            document.getElementById("step2Error")
+                .textContent = "";
+
+            renderServiceCards();
+
+            const selectedCard = container.querySelector(
+                ".service-card.selected"
+            );
+
+            if (selectedCard) {
+                selectedCard.focus({ preventScroll: true });
+            }
+        });
+
+        container.appendChild(card);
+    });
+}
+
+// Refresh cards when vehicle information changes
+[
+    yearInput,
+    makeInput,
+    modelInput,
+    typeInput,
+    manualModelInput
+].forEach(input => {
+
+    input.addEventListener("change", renderServiceCards);
+    input.addEventListener("input", renderServiceCards);
+
+});
+
+renderServiceCards();
+
+// Customer appointment calendar
+
+let bookingCalendarMonth = new Date();
+bookingCalendarMonth.setDate(1);
+
+function getCalendarDateString(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return year + "-" + month + "-" + day;
+}
+
+function renderBookingCalendar() {
+    const container = document.getElementById("bookingCalendarDays");
+    const monthLabel = document.getElementById("calendarMonth");
+    const previousButton = document.getElementById("calendarPrevious");
+
+    const year = bookingCalendarMonth.getFullYear();
+    const month = bookingCalendarMonth.getMonth();
+
+    const today = getToday();
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const totalDays = new Date(year, month + 1, 0).getDate();
+
+    monthLabel.textContent = bookingCalendarMonth.toLocaleDateString(
+        "en-US",
+        {
+            month: "long",
+            year: "numeric"
+        }
+    );
+
+    container.innerHTML = "";
+
+    // Prevent navigation to past months
+    const currentMonth = new Date();
+    currentMonth.setDate(1);
+    currentMonth.setHours(0, 0, 0, 0);
+
+    previousButton.disabled =
+        new Date(year, month, 1) <= currentMonth;
+
+    // Add empty spaces before the first day
+    for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("span");
+        container.appendChild(empty);
+    }
+
+    // Generate calendar dates
+    for (let day = 1; day <= totalDays; day++) {
+        const date = new Date(year, month, day);
+        const dateString = getCalendarDateString(date);
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "calendar-day";
+        button.textContent = day;
+
+        button.setAttribute("aria-label", formatDate(dateString));
+        button.setAttribute(
+            "aria-pressed",
+            String(dateInput.value === dateString)
+        );
+
+        // Disable past dates
+        if (dateString < today) {
+            button.disabled = true;
+        }
+
+        // Highlight today's date
+        if (dateString === today) {
+            button.classList.add("today");
+        }
+
+        // Highlight the selected date
+        if (dateInput.value === dateString) {
+            button.classList.add("selected");
+        }
+
+        button.addEventListener("click", function() {
+            dateInput.value = dateString;
+
+            dateInput.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+
+            renderBookingCalendar();
+
+            // Automatically retrieve available times
+            loadAvailability();
+
+            const selectedDay = container.querySelector(
+                ".calendar-day.selected"
+            );
+
+            if (selectedDay) {
+                selectedDay.focus({ preventScroll: true });
+            }
+        });
+
+        container.appendChild(button);
+    }
+
+    // Update selected date label
+    document.getElementById("calendarSelectedDate").textContent =
+        dateInput.value
+            ? "Selected date: " + formatDate(dateInput.value)
+            : "Please select an appointment date.";
+}
+
+// Previous month
+document.getElementById("calendarPrevious")
+    .addEventListener("click", function() {
+        bookingCalendarMonth.setMonth(
+            bookingCalendarMonth.getMonth() - 1
+        );
+
+        renderBookingCalendar();
+    });
+
+// Next month
+document.getElementById("calendarNext")
+    .addEventListener("click", function() {
+        bookingCalendarMonth.setMonth(
+            bookingCalendarMonth.getMonth() + 1
+        );
+
+        renderBookingCalendar();
+    });
+
+// Initialize the calendar
+if (dateInput.value) {
+    bookingCalendarMonth = new Date(
+        dateInput.value + "T00:00:00"
+    );
+
+    bookingCalendarMonth.setDate(1);
+}
+
+renderBookingCalendar();
+</script>
 
 </body>
 </html>
