@@ -297,6 +297,37 @@ public class AppointmentService {
         return appointment;
     }
 
+    // Marks a confirmed or scheduled appointment as completed
+    @Transactional
+    public synchronized Appointment completeAppointment(
+            int appointmentId) {
+
+        Appointment appointment =
+                getAppointmentById(appointmentId);
+
+        String status = appointment.getStatus();
+
+        // Only confirmed or scheduled appointments can be completed
+        if (!"Confirmed".equalsIgnoreCase(status) &&
+                !"Scheduled".equalsIgnoreCase(status)) {
+
+            throw new IllegalArgumentException(
+                    "Only confirmed or scheduled appointments can be completed"
+            );
+        }
+
+        // Update the status without deleting appointment information
+        appointment.setStatus("Completed");
+
+        // Preserve the completed appointment in the database
+        if (isDatabaseEnabled()) {
+
+            return appointmentRepository.save(appointment);
+        }
+
+        return appointment;
+    }
+
     // Updates an existing appointment
     @Transactional
     public synchronized Appointment updateAppointment(

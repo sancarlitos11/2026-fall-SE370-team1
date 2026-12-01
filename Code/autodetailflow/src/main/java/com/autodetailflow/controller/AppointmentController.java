@@ -510,6 +510,49 @@ public class AppointmentController {
                     .body(response);
         }
     }
+    // Marks a confirmed or scheduled appointment as completed
+    @PatchMapping("/{id}/complete")
+    public ResponseEntity<Map<String, Object>> completeAppointment(
+            @PathVariable int id) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        try {
+
+            Appointment appointment =
+                    appointmentService.completeAppointment(id);
+
+            response.put(
+                    "message",
+                    "Appointment completed successfully"
+            );
+
+            response.put(
+                    "appointmentId",
+                    appointment.getAppointmentId()
+            );
+
+            response.put(
+                    "status",
+                    appointment.getStatus()
+            );
+
+            return ResponseEntity.ok(response);
+
+        } catch (IllegalArgumentException error) {
+
+            response.put("message", error.getMessage());
+
+            if ("Appointment not found".equals(error.getMessage())) {
+
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(response);
+            }
+
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(response);
+        }
+    }
 
     // Receives a new appointment request
     @PostMapping

@@ -74,6 +74,13 @@
         }
 
         .edit-button:hover {
+                .complete-button {
+            background-color: #0f766e;
+        }
+
+        .complete-button:hover {
+            background-color: #115e59;
+        }
             background-color: #1d4ed8;
         }
 
@@ -1632,6 +1639,14 @@
     // Confirm, decline or cancel an appointment.
 
     async function updateAppointment(id, action, buttons) {
+                if (action === "complete" &&
+            !confirm(
+                "Are you sure you want to mark appointment #" +
+                id + " as completed?"
+            )) {
+
+            return;
+        }
 
         if (action === "cancel" &&
             !confirm(
@@ -1874,6 +1889,29 @@
             actions.appendChild(cancelButton);
         }
 
+                // Confirmed and scheduled appointments can be completed.
+
+        if (isCancelable(appointment)) {
+
+            const completeButton =
+                document.createElement("button");
+
+            completeButton.textContent = "Complete";
+            completeButton.className = "complete-button";
+
+            buttons.push(completeButton);
+
+            completeButton.addEventListener("click", () => {
+
+                updateAppointment(
+                    appointment.appointmentId,
+                    "complete",
+                    buttons
+                );
+            });
+
+            actions.appendChild(completeButton);
+        }
         // Reviewed appointments remain in appointment history.
 
         if (actions.children.length > 0) {
