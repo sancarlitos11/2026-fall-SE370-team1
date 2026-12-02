@@ -3269,13 +3269,34 @@ document.getElementById("selectedPrice")
     showStepError("Submitting request...");
 
     try {
-        const response = await fetch("/api/appointments", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(request)
-        });
+        const csrfResponse = await fetch("/api/csrf", {
+    method: "GET",
+    credentials: "same-origin",
+    cache: "no-store"
+});
+
+if (!csrfResponse.ok) {
+    throw new Error("Unable to retrieve security token.");
+}
+
+const csrf = await csrfResponse.json();
+
+if (!csrf.token || !csrf.headerName) {
+    throw new Error("Invalid security token.");
+}
+
+const response = await fetch("/api/appointments", {
+    method: "POST",
+
+    credentials: "same-origin",
+
+    headers: {
+        "Content-Type": "application/json",
+        [csrf.headerName]: csrf.token
+    },
+
+    body: JSON.stringify(request)
+});
 
         const result = await response.json();
 

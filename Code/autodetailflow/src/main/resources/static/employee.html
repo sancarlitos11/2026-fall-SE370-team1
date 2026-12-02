@@ -1160,9 +1160,18 @@ body {
         flex-shrink: 0;
     }
 
-    .sidebar-footer {
-        display: none;
-    }
+   .sidebar-footer {
+    display: block;
+    margin-top: 12px;
+    padding-top: 0;
+    border-top: none;
+}
+
+.sidebar-footer .logout-button {
+    width: 100%;
+    margin-top: 8px;
+    min-height: 44px;
+}
 
     .employee-main {
         padding: 16px;
@@ -1491,6 +1500,45 @@ body {
         margin-bottom: 20px;
     }
 }
+/* Employee logout button */
+
+.logout-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 14px;
+    padding: 12px;
+    background: transparent;
+    color: #ffffff;
+    border: 1px solid #648a7d;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.logout-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+.logout-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.logout-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.logout-button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
     </style>
 </head>
 
@@ -1540,9 +1588,29 @@ body {
 
 </nav>
 
-        <div class="sidebar-footer">
-            Employee Dashboard
-        </div>
+<div class="sidebar-footer">
+    <div>Employee Dashboard</div>
+
+    <button type="button"
+            id="logoutButton"
+            class="logout-button">
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M10 17l5-5-5-5"/>
+            <path d="M15 12H3"/>
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+
+        </svg>
+
+        Sign Out
+    </button>
+</div>
 
     </aside>
 
@@ -2769,81 +2837,82 @@ function renderDashboardAppointments(
 
     // Confirm, decline or cancel an appointment.
 
-    async function updateAppointment(id, action, buttons) {
-                if (action === "complete" &&
-            !confirm(
-                "Are you sure you want to mark appointment #" +
-                id + " as completed?"
-            )) {
+   async function updateAppointment(id, action, buttons) {
 
-            return;
-        }
+    if (action === "complete" &&
+        !confirm(
+            "Are you sure you want to mark appointment #" +
+            id + " as completed?"
+        )) {
 
-        if (action === "cancel" &&
-            !confirm(
-                "Are you sure you want to cancel appointment #" +
-                id + "? This will release the appointment's reservation."
-            )) {
+        return;
+    }
 
-            return;
-        }
+    if (action === "cancel" &&
+        !confirm(
+            "Are you sure you want to cancel appointment #" +
+            id + "? This will release the appointment's reservation."
+        )) {
 
-        if (action === "decline" &&
-            !confirm(
-                "Are you sure you want to decline appointment #" +
-                id + "?"
-            )) {
+        return;
+    }
 
-            return;
-        }
+    if (action === "decline" &&
+        !confirm(
+            "Are you sure you want to decline appointment #" +
+            id + "?"
+        )) {
 
-        buttons.forEach(button => {
-            button.disabled = true;
-        });
+        return;
+    }
+
+    buttons.forEach(button => {
+        button.disabled = true;
+    });
+
+    try {
+
+        const response = await secureFetch(
+            "/api/appointments/" + id + "/" + action,
+            { method: "PATCH" }
+        );
+
+        let result = {};
 
         try {
-
-            const response = await fetch(
-                "/api/appointments/" + id + "/" + action,
-                { method: "PATCH" }
-            );
-
-            let result = {};
-
-            try {
-                result = await response.json();
-            } catch (error) {
-                // Use a fallback message if no JSON is returned.
-            }
-
-            if (!response.ok) {
-
-                throw new Error(
-                    result.message ||
-                    result.error ||
-                    "Unable to update appointment"
-                );
-            }
-
-            showNotification(
-                result.message ||
-                "Appointment updated successfully",
-                false
-            );
-
-            await loadAppointments();
-
+            result = await response.json();
         } catch (error) {
-
-            showNotification(error.message, true);
-
-            buttons.forEach(button => {
-                button.disabled = false;
-            });
-
-            console.error(error);
+            // Use a fallback message if no JSON is returned.
         }
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.message ||
+                result.error ||
+                "Unable to update appointment"
+            );
+        }
+
+        showNotification(
+            result.message ||
+            "Appointment updated successfully",
+            false
+        );
+
+        await loadAppointments();
+
+    } catch (error) {
+
+        showNotification(error.message, true);
+
+        buttons.forEach(button => {
+            button.disabled = false;
+        });
+
+        console.error(error);
     }
+}
 
     function createAppointmentRow(appointment) {
 
@@ -3475,194 +3544,193 @@ function renderDashboardAppointments(
         clearEditError();
     }
 
-    async function saveEditedAppointment(event) {
+   async function saveEditedAppointment(event) {
 
-        event.preventDefault();
+    event.preventDefault();
 
-        if (!editingAppointment || editSaving) {
-            return;
-        }
+    if (!editingAppointment || editSaving) {
+        return;
+    }
 
-        clearEditError();
+    clearEditError();
 
-        const saveButton =
-            document.getElementById("saveEditButton");
+    const saveButton =
+        document.getElementById("saveEditButton");
 
-        const cancelButton =
-            document.getElementById("cancelEditButton");
+    const cancelButton =
+        document.getElementById("cancelEditButton");
 
-        const appointmentId =
-            editingAppointment.appointmentId;
+    const appointmentId =
+        editingAppointment.appointmentId;
 
-        const selectedDate =
-            document.getElementById("editDate").value;
+    const selectedDate =
+        document.getElementById("editDate").value;
 
-        const selectedTime =
-            document.getElementById("editTime").value;
+    const selectedTime =
+        document.getElementById("editTime").value;
 
-        let updatedDateTime =
-            selectedDate + "T" + selectedTime + ":00";
+    let updatedDateTime =
+        selectedDate + "T" + selectedTime + ":00";
 
-        // Preserve the original timestamp if the schedule
-        // has not been changed.
+    // Preserve the original timestamp if the schedule
+    // has not been changed.
 
-        const originalDateTime =
-            String(editingAppointment.appointmentDateTime);
+    const originalDateTime =
+        String(editingAppointment.appointmentDateTime);
 
-        if (updatedDateTime.slice(0, 16) ===
-            originalDateTime.slice(0, 16)) {
+    if (updatedDateTime.slice(0, 16) ===
+        originalDateTime.slice(0, 16)) {
 
-            updatedDateTime = originalDateTime;
-        }
+        updatedDateTime = originalDateTime;
+    }
 
-        const request = {
+    const request = {
 
-            name: document.getElementById("editName")
-                .value.trim(),
+        name: document.getElementById("editName")
+            .value.trim(),
 
-            email: document.getElementById("editEmail")
-                .value.trim(),
+        email: document.getElementById("editEmail")
+            .value.trim(),
 
-            phoneNumber: document.getElementById("editPhone")
-                .value.trim(),
+        phoneNumber: document.getElementById("editPhone")
+            .value.trim(),
 
-            year: Number(
-                document.getElementById("editYear").value
-            ),
+        year: Number(
+            document.getElementById("editYear").value
+        ),
 
-            make: document.getElementById("editMake")
-                .value.trim(),
+        make: document.getElementById("editMake")
+            .value.trim(),
 
-            model: document.getElementById("editModel")
-                .value.trim(),
+        model: document.getElementById("editModel")
+            .value.trim(),
 
-            type: document.getElementById("editType").value,
+        type: document.getElementById("editType").value,
 
-            packageId: Number(
-                document.getElementById("editPackage").value
-            ),
+        packageId: Number(
+            document.getElementById("editPackage").value
+        ),
 
-            serviceAddress: document.getElementById("editAddress")
-                .value.trim(),
+        serviceAddress: document.getElementById("editAddress")
+            .value.trim(),
 
-            appointmentDateTime: updatedDateTime
-        };
+        appointmentDateTime: updatedDateTime
+    };
 
-        if (!request.name ||
-            !request.email ||
-            !request.phoneNumber ||
-            !request.make ||
-            !request.model ||
-            !request.type ||
-            !request.serviceAddress ||
-            !request.packageId ||
-            !selectedDate ||
-            !selectedTime ||
-            !Number.isInteger(request.year) ||
-            request.year < 1900) {
+    if (!request.name ||
+        !request.email ||
+        !request.phoneNumber ||
+        !request.make ||
+        !request.model ||
+        !request.type ||
+        !request.serviceAddress ||
+        !request.packageId ||
+        !selectedDate ||
+        !selectedTime ||
+        !Number.isInteger(request.year) ||
+        request.year < 1900) {
 
-            showEditError(
-                "Please complete all required fields."
-            );
+        showEditError(
+            "Please complete all required fields."
+        );
 
-            return;
-        }
+        return;
+    }
 
-        const category =
-            getVehicleCategory(request.type);
+    const category =
+        getVehicleCategory(request.type);
 
-        if (!packagePrices[request.packageId] ||
-            category === -1 ||
-            packagePrices[request.packageId][category] < 0) {
+    if (!packagePrices[request.packageId] ||
+        category === -1 ||
+        packagePrices[request.packageId][category] < 0) {
 
-            showEditError(
-                "This package is not available for the selected vehicle type."
-            );
+        showEditError(
+            "This package is not available for the selected vehicle type."
+        );
 
-            return;
-        }
+        return;
+    }
 
-        editSaving = true;
+    editSaving = true;
 
-        saveButton.disabled = true;
-        cancelButton.disabled = true;
+    saveButton.disabled = true;
+    cancelButton.disabled = true;
 
-        saveButton.textContent = "Saving...";
+    saveButton.textContent = "Saving...";
 
-        const formFields = document
-            .getElementById("editForm")
-            .querySelectorAll("input, select, textarea");
+    const formFields = document
+        .getElementById("editForm")
+        .querySelectorAll("input, select, textarea");
 
-        formFields.forEach(field => {
-            field.disabled = true;
-        });
+    formFields.forEach(field => {
+        field.disabled = true;
+    });
+
+    try {
+
+        const response = await secureFetch(
+            "/api/appointments/" + appointmentId,
+            {
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(request)
+            }
+        );
+
+        let result = {};
 
         try {
 
-            const response = await fetch(
-                "/api/appointments/" + appointmentId,
-                {
-                    method: "PUT",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify(request)
-                }
-            );
-
-            let result = {};
-
-            try {
-
-                result = await response.json();
-
-            } catch (error) {
-
-                // Use a fallback message if no JSON is returned.
-            }
-
-            if (!response.ok) {
-
-                throw new Error(
-                    result.message ||
-                    result.error ||
-                    "Unable to save appointment changes."
-                );
-            }
-
-            document.getElementById("editDialog").close();
-
-            editingAppointment = null;
-
-            showNotification(
-                result.message ||
-                "Appointment updated successfully",
-                false
-            );
-
-            await loadAppointments();
+            result = await response.json();
 
         } catch (error) {
 
-            showEditError(error.message);
-
-        } finally {
-
-            editSaving = false;
-
-            saveButton.disabled = false;
-            cancelButton.disabled = false;
-
-            saveButton.textContent = "Save Changes";
-
-            formFields.forEach(field => {
-                field.disabled = false;
-            });
+            // Use a fallback message if no JSON is returned.
         }
-    }
 
+        if (!response.ok) {
+
+            throw new Error(
+                result.message ||
+                result.error ||
+                "Unable to save appointment changes."
+            );
+        }
+
+        document.getElementById("editDialog").close();
+
+        editingAppointment = null;
+
+        showNotification(
+            result.message ||
+            "Appointment updated successfully",
+            false
+        );
+
+        await loadAppointments();
+
+    } catch (error) {
+
+        showEditError(error.message);
+
+    } finally {
+
+        editSaving = false;
+
+        saveButton.disabled = false;
+        cancelButton.disabled = false;
+
+        saveButton.textContent = "Save Changes";
+
+        formFields.forEach(field => {
+            field.disabled = false;
+        });
+    }
+}
     // Availability management functions
 
     function localDateString(date) {
@@ -3729,41 +3797,41 @@ function renderDashboardAppointments(
 
     async function sendBlockedTime(method, slot) {
 
-        const response = await fetch(
-            "/api/availability/blocked",
-            {
-                method: method,
+    const response = await secureFetch(
+        "/api/availability/blocked",
+        {
+            method: method,
 
-                headers: {
-                    "Content-Type": "application/json"
-                },
+            headers: {
+                "Content-Type": "application/json"
+            },
 
-                body: JSON.stringify(slot)
-            }
-        );
-
-        let result = {};
-
-        try {
-
-            result = await response.json();
-
-        } catch (error) {
-
-            // Use fallback error message.
+            body: JSON.stringify(slot)
         }
+    );
 
-        if (!response.ok) {
+    let result = {};
 
-            throw new Error(
-                result.error ||
-                result.message ||
-                "Unable to update blocked time."
-            );
-        }
+    try {
 
-        return result;
+        result = await response.json();
+
+    } catch (error) {
+
+        // Use fallback error message.
     }
+
+    if (!response.ok) {
+
+        throw new Error(
+            result.error ||
+            result.message ||
+            "Unable to update blocked time."
+        );
+    }
+
+    return result;
+}
 
     async function blockSelectedTime(event) {
 
@@ -5146,6 +5214,122 @@ document.querySelectorAll("[data-dashboard-action]")
         });
 
     });
+    // Employee logout functionality
+
+async function logoutEmployee() {
+
+    const logoutButton = document.getElementById("logoutButton");
+
+    if (!confirm("Are you sure you want to sign out?")) {
+        return;
+    }
+
+    logoutButton.disabled = true;
+
+    try {
+
+        const response = await fetch("/api/csrf", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to retrieve security token");
+        }
+
+        const csrf = await response.json();
+
+        if (!csrf.token || !csrf.parameterName) {
+            throw new Error("Invalid security token");
+        }
+
+        const logoutForm = document.createElement("form");
+
+        logoutForm.method = "POST";
+        logoutForm.action = "/logout";
+
+        const csrfInput = document.createElement("input");
+
+        csrfInput.type = "hidden";
+        csrfInput.name = csrf.parameterName;
+        csrfInput.value = csrf.token;
+
+        logoutForm.appendChild(csrfInput);
+
+        document.body.appendChild(logoutForm);
+
+        logoutForm.submit();
+
+    } catch (error) {
+
+        alert("Unable to sign out. Please try again.");
+
+        logoutButton.disabled = false;
+
+    }
+}
+
+document.getElementById("logoutButton")
+    .addEventListener("click", logoutEmployee);
+
+    // Revalidate employee access when restoring browser history.
+
+window.addEventListener("pageshow", function (event) {
+
+    if (event.persisted) {
+        window.location.reload();
+    }
+
+});
+
+// Hide private dashboard information before leaving the page.
+
+window.addEventListener("pagehide", function () {
+
+    document.body.style.visibility = "hidden";
+
+});
+
+// Secure requests for employee operations.
+
+async function secureFetch(url, options = {}) {
+
+    const csrfResponse = await fetch("/api/csrf", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store"
+    });
+
+    if (!csrfResponse.ok) {
+        throw new Error("Unable to retrieve security token");
+    }
+
+    const csrf = await csrfResponse.json();
+
+    if (!csrf.token || !csrf.headerName) {
+        throw new Error("Invalid security token");
+    }
+
+    const headers = new Headers(options.headers || {});
+
+    headers.set(csrf.headerName, csrf.token);
+
+    const response = await fetch(url, {
+        ...options,
+        headers: headers,
+        credentials: "same-origin"
+    });
+
+    if (response.status === 401) {
+
+        window.location.replace("/login.html");
+
+        throw new Error("Employee session expired");
+    }
+
+    return response;
+}
 </script>
 
 </body>
