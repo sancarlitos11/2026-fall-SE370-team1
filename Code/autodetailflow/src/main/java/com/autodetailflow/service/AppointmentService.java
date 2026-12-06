@@ -12,15 +12,24 @@ import com.autodetailflow.repository.DetailingPackageRepository;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Service
 public class AppointmentService {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(AppointmentService.class);
 
     private final List<Appointment> appointments =
             new ArrayList<>();
@@ -31,6 +40,9 @@ public class AppointmentService {
     private final UserRepository userRepository;
     private final VehicleRepository vehicleRepository;
     private final DetailingPackageRepository packageRepository;
+
+    private EmailNotificationService emailNotificationService;
+    private EmailTemplateService emailTemplateService;
 
     // Constructor used by existing unit tests
     public AppointmentService(
@@ -59,6 +71,22 @@ public class AppointmentService {
         this.userRepository = userRepository;
         this.vehicleRepository = vehicleRepository;
         this.packageRepository = packageRepository;
+    }
+
+    // Connect the email service without changing existing constructors
+    @Autowired
+    public void setEmailNotificationService(
+            EmailNotificationService emailNotificationService) {
+
+        this.emailNotificationService = emailNotificationService;
+    }
+
+    // Connect the HTML email template service
+    @Autowired
+    public void setEmailTemplateService(
+            EmailTemplateService emailTemplateService) {
+
+        this.emailTemplateService = emailTemplateService;
     }
 
     // Tells the controller whether SQLite is enabled
@@ -183,6 +211,18 @@ public class AppointmentService {
             // Preserve in-memory behavior for existing tests
             appointments.add(appointment);
         }
+
+        // Notify the customer that the request was received
+        if ("Pending".equalsIgnoreCase(appointment.getStatus())) {
+
+            notifyCustomer(
+                    appointment,
+                    "Appointment Request Received",
+                    "We have received your appointment request. "
+                            + "Our team will review your request "
+                            + "and notify you of our decision."
+            );
+        }
     }
 
     // Finds an appointment by ID
@@ -235,6 +275,15 @@ public class AppointmentService {
             appointmentRepository.save(appointment);
         }
 
+        // Notify the customer that the appointment is confirmed
+        notifyCustomer(
+                appointment,
+                "Appointment Confirmed",
+                "Great news! Your detailing appointment has been "
+                        + "confirmed. We look forward to taking "
+                        + "care of your vehicle."
+        );
+
         return appointment;
     }
 
@@ -259,6 +308,15 @@ public class AppointmentService {
 
             appointmentRepository.save(appointment);
         }
+
+        // Notify the customer that the request was declined
+        notifyCustomer(
+                appointment,
+                "Appointment Declined",
+                "Unfortunately, we are unable to accept "
+                        + "your appointment request. "
+                        + "You may submit a new request for another time."
+        );
 
         return appointment;
     }
@@ -291,8 +349,17 @@ public class AppointmentService {
         // Preserve the canceled appointment in the database
         if (isDatabaseEnabled()) {
 
-            return appointmentRepository.save(appointment);
+            appointment = appointmentRepository.save(appointment);
         }
+
+        // Notify the customer that the appointment was canceled
+        notifyCustomer(
+                appointment,
+                "Appointment Canceled",
+                "Your detailing appointment has been canceled. "
+                        + "Please contact us if you would like "
+                        + "to schedule another appointment."
+        );
 
         return appointment;
     }
@@ -473,7 +540,27 @@ public class AppointmentService {
 
         if (isDatabaseEnabled()) {
 
-            return appointmentRepository.save(appointment);
+            appointment = appointmentRepository.save(appointment);
+        }
+
+        // Notify the customer about appointment changes
+        if (dateTimeChanged) {
+
+            notifyCustomer(
+                    appointment,
+                    "Appointment Rescheduled",
+                    "Your detailing appointment has been rescheduled. "
+                            + "Please review your updated appointment details."
+            );
+
+        } else {
+
+            notifyCustomer(
+                    appointment,
+                    "Appointment Updated",
+                    "Your detailing appointment information has been updated. "
+                            + "Please review your current appointment details."
+            );
         }
 
         return appointment;
@@ -560,6 +647,179 @@ public class AppointmentService {
                         "This appointment time is already booked"
                 );
             }
+        }
+    }
+
+    // Prepares an HTML appointment notification for the customer
+    private void notifyCustomer(
+            Appointment appointment,
+            String subject,
+            String message) {
+
+        // Preserve compatibility with existing unit tests
+        if (emailNotificationService == null ||
+                emailTemplateService == null ||
+                appointment == null ||
+                appointment.getUser() == null) {
+
+            return;
+        }
+
+        try {
+
+            String customerEmail =
+                    appointment.getUser().getEmail();
+
+            if (customerEmail == null ||
+                    customerEmail.isBlank()) {
+
+                return;
+            }
+
+            String customerName =
+                    appointment.getUser().getName();
+
+            // Format the appointment date and time separately
+            DateTimeFormatter dateFormatter =
+                    DateTimeFormatter.ofPattern(
+                            "EEEE, MMMM d, yyyy",
+                            Locale.US
+                    );
+
+            DateTimeFormatter timeFormatter =
+                    DateTimeFormatter.ofPattern(
+                            "h:mm a",
+                            Locale.US
+                    );
+
+            String appointmentDate =
+                    appointment.getAppointmentDateTime()
+                            .format(dateFormatter);
+
+            String appointmentTime =
+                    appointment.getAppointmentDateTime()
+                            .format(timeFormatter);
+
+            String packageName =
+                    appointment.getDetailingPackage()
+                            .getPackageName();
+
+            Vehicle vehicle = appointment.getVehicle();
+
+            String vehicleDescription =
+                    vehicle.getYear() + " " +
+                    vehicle.getMake() + " " +
+                    vehicle.getModel();
+
+            String serviceAddress =
+                    appointment.getServiceAddress();
+
+            String appointmentStatus =
+                    appointment.getStatus();
+
+            String price = "Not available";
+
+            if (appointment.getBookedPrice() != null) {
+
+                price = String.format(
+                        Locale.US,
+                        "$%.2f",
+                        appointment.getBookedPrice()
+                );
+            }
+
+            // Create the plain-text fallback
+            String plainTextBody =
+                    "Hello " + customerName + ",\n\n" +
+
+                    message + "\n\n" +
+
+                    "Appointment Details\n" +
+                    "------------------------------\n" +
+
+                    "Date: " + appointmentDate + "\n" +
+                    "Time: " + appointmentTime + "\n" +
+                    "Service: " + packageName + "\n" +
+                    "Vehicle: " + vehicleDescription + "\n" +
+                    "Service Address: " + serviceAddress + "\n" +
+                    "Total Price: " + price + "\n" +
+                    "Status: " + appointmentStatus + "\n\n" +
+
+                    "If you have any questions or need to cancel " +
+                    "or reschedule, please contact our team.\n\n" +
+
+                    "Thank you for choosing AutoDetail Flow!\n\n" +
+                    "AutoDetail Flow Team";
+
+            // Create the formatted HTML email
+            String htmlBody =
+                    emailTemplateService.createAppointmentEmail(
+                            subject,
+                            customerName,
+                            message,
+                            appointmentDate,
+                            appointmentTime,
+                            packageName,
+                            vehicleDescription,
+                            serviceAddress,
+                            price,
+                            appointmentStatus
+                    );
+
+            String emailSubject =
+                    "AutoDetail Flow - " + subject;
+
+            // Capture email information before the transaction ends
+            Runnable sendNotification = () -> {
+
+                try {
+
+                    emailNotificationService.sendHtmlEmail(
+                            customerEmail,
+                            emailSubject,
+                            plainTextBody,
+                            htmlBody
+                    );
+
+                } catch (RuntimeException exception) {
+
+                    logger.warn(
+                            "Appointment email could not be sent: {}",
+                            exception.getClass().getSimpleName()
+                    );
+                }
+            };
+
+            // Only send the email after a successful database commit
+            if (TransactionSynchronizationManager
+                    .isSynchronizationActive() &&
+                    TransactionSynchronizationManager
+                            .isActualTransactionActive()) {
+
+                TransactionSynchronizationManager
+                        .registerSynchronization(
+                                new TransactionSynchronization() {
+
+                                    @Override
+                                    public void afterCommit() {
+
+                                        sendNotification.run();
+                                    }
+                                }
+                        );
+
+            } else {
+
+                sendNotification.run();
+            }
+
+        } catch (RuntimeException exception) {
+
+            // Email problems should not prevent appointment operations
+            logger.warn(
+                    "Appointment email could not be prepared: {}",
+                    exception.getClass().getSimpleName()
+            );
         }
     }
 }
