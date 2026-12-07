@@ -42,7 +42,8 @@ public class AvailabilityService {
 
         return status.equalsIgnoreCase("Pending")
                 || status.equalsIgnoreCase("Scheduled")
-                || status.equalsIgnoreCase("Confirmed");
+                || status.equalsIgnoreCase("Confirmed")
+                || status.equalsIgnoreCase("Awaiting Payment");
     }
 
     // Checks whether two appointments overlap.

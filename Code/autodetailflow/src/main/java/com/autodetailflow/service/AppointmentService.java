@@ -16,6 +16,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Objects;
+import java.util.UUID;
+import com.stripe.model.checkout.Session;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +48,7 @@ public class AppointmentService {
 
     private EmailNotificationService emailNotificationService;
     private EmailTemplateService emailTemplateService;
+    private StripePaymentService stripePaymentService;
 
     // Constructor used by existing unit tests
     public AppointmentService(
@@ -88,6 +94,14 @@ public class AppointmentService {
 
         this.emailTemplateService = emailTemplateService;
     }
+
+    // Connect the Stripe payment service
+@Autowired
+public void setStripePaymentService(
+        StripePaymentService stripePaymentService) {
+
+    this.stripePaymentService = stripePaymentService;
+}
 
     // Tells the controller whether SQLite is enabled
     public boolean isDatabaseEnabled() {
@@ -223,6 +237,356 @@ public class AppointmentService {
                             + "and notify you of our decision."
             );
         }
+    }
+    // Creates a temporary reservation while the customer pays
+    @Transactional
+    public synchronized Appointment reserveAppointmentForCheckout(
+            Appointment appointment) {
+
+        if (stripePaymentService == null ||
+                !stripePaymentService.isPaymentEnabled()) {
+
+            throw new IllegalStateException(
+                    "Online payments are disabled"
+            );
+        }
+
+        if (!isDatabaseEnabled()) {
+
+            throw new IllegalStateException(
+                    "Checkout requires database persistence"
+            );
+        }
+
+        if (appointment == null ||
+                appointment.getUser() == null ||
+                appointment.getVehicle() == null ||
+                appointment.getDetailingPackage() == null ||
+                appointment.getAppointmentDateTime() == null) {
+
+            throw new IllegalArgumentException(
+                    "Appointment information is incomplete"
+            );
+        }
+
+        if (appointment.getAppointmentId() != 0) {
+
+            throw new IllegalArgumentException(
+                    "Checkout requires a new appointment"
+            );
+        }
+
+        // Calculate the price using backend pricing rules
+        double calculatedPrice =
+                appointment.getDetailingPackage()
+                        .calculatePrice(
+                                appointment.getVehicle().getType()
+                        );
+
+        stripePaymentService.convertToCents(calculatedPrice);
+
+        // Validate the requested appointment schedule
+        validateUpdatedSchedule(
+                0,
+                appointment.getAppointmentDateTime(),
+                appointment.getDetailingPackage()
+                        .getPackageDuration()
+        );
+
+        // Store the expiration time in UTC
+        LocalDateTime expirationTime =
+                LocalDateTime.ofInstant(
+                        Instant.now().plusSeconds(35 * 60),
+                        ZoneOffset.UTC
+                );
+
+        appointment.setBookedPrice(calculatedPrice);
+        appointment.setStatus("Awaiting Payment");
+        appointment.setPaymentStatus("Unpaid");
+
+        appointment.setCheckoutReference(
+        UUID.randomUUID().toString()
+);
+        appointment.setCheckoutExpiresAt(expirationTime);
+
+        // Reuse existing persistence and overlap protection
+        addAppointment(appointment);
+
+        return appointment;
+    }
+
+    // Associates a Stripe Checkout session with a reservation
+    @Transactional
+    public synchronized Appointment attachCheckoutSession(
+            int appointmentId,
+            String sessionId) {
+
+        if (sessionId == null ||
+                sessionId.isBlank() ||
+                !sessionId.startsWith("cs_test_")) {
+
+            throw new IllegalArgumentException(
+                    "Invalid Stripe Checkout session ID"
+            );
+        }
+
+        Appointment appointment =
+                getAppointmentById(appointmentId);
+
+        if (!"Awaiting Payment".equalsIgnoreCase(
+                appointment.getStatus())) {
+
+            throw new IllegalArgumentException(
+                    "Appointment is not awaiting payment"
+            );
+        }
+
+        if (appointment.getStripeSessionId() != null &&
+                !appointment.getStripeSessionId().equals(sessionId)) {
+
+            throw new IllegalStateException(
+                    "Appointment already has a Checkout session"
+            );
+        }
+
+        appointment.setStripeSessionId(sessionId);
+
+        return appointmentRepository.save(appointment);
+    }
+
+    // Finalizes an appointment after server-side payment verification
+    @Transactional
+    public synchronized Appointment finalizeCheckoutPayment(
+            Session session) {
+
+        if (stripePaymentService == null ||
+                !stripePaymentService.isPaymentEnabled()) {
+
+            throw new IllegalStateException(
+                    "Online payments are disabled"
+            );
+        }
+
+        if (!isDatabaseEnabled()) {
+
+            throw new IllegalStateException(
+                    "Checkout requires database persistence"
+            );
+        }
+
+        if (session == null ||
+                session.getId() == null ||
+                session.getId().isBlank() ||
+                !session.getId().startsWith("cs_test_")) {
+
+            throw new IllegalArgumentException(
+                    "Invalid Checkout session"
+            );
+        }
+
+        if (!Boolean.FALSE.equals(session.getLivemode())) {
+
+            throw new IllegalArgumentException(
+                    "Only sandbox payments are accepted"
+            );
+        }
+
+        if (!stripePaymentService.isCheckoutPaid(session)) {
+
+            throw new IllegalArgumentException(
+                    "Checkout payment has not been completed"
+            );
+        }
+
+        Appointment appointment =
+                appointmentRepository
+                        .findByStripeSessionId(session.getId())
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Checkout appointment not found"
+                                )
+                        );
+
+        // Verify that Stripe references the correct appointment
+        String expectedReference =
+                String.valueOf(appointment.getAppointmentId());
+
+        if (!expectedReference.equals(
+                session.getClientReferenceId())) {
+
+            throw new IllegalArgumentException(
+                    "Checkout appointment reference does not match"
+            );
+        }
+
+        if (session.getMetadata() == null ||
+                !expectedReference.equals(
+                        session.getMetadata().get("appointmentId"))) {
+
+            throw new IllegalArgumentException(
+                    "Checkout appointment metadata does not match"
+            );
+        }
+        // Verify the unique checkout reference
+        if (appointment.getCheckoutReference() == null ||
+                appointment.getCheckoutReference().isBlank() ||
+                !appointment.getCheckoutReference().equals(
+                        session.getMetadata().get("checkoutReference"))) {
+
+            throw new IllegalArgumentException(
+                    "Unique checkout reference does not match"
+            );
+        }
+        // Verify the payment currency
+        if (!"usd".equalsIgnoreCase(session.getCurrency())) {
+
+            throw new IllegalArgumentException(
+                    "Invalid payment currency"
+            );
+        }
+
+        // Verify the actual amount paid
+        long expectedAmount =
+                stripePaymentService.convertToCents(
+                        appointment.getBookedPrice()
+                );
+
+        if (!Objects.equals(
+                session.getAmountTotal(), expectedAmount)) {
+
+            throw new IllegalArgumentException(
+                    "Payment amount does not match appointment price"
+            );
+        }
+
+        String paymentIntentId =
+                session.getPaymentIntent();
+
+        if (paymentIntentId == null ||
+                paymentIntentId.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Payment Intent ID is missing"
+            );
+        }
+
+        // Prevent duplicate payment processing
+        if (paymentIntentId.equals(
+                appointment.getStripePaymentIntentId()) &&
+                appointment.getPaidAmountCents() != null) {
+
+            return appointment;
+        }
+
+        if (!"Awaiting Payment".equalsIgnoreCase(
+                appointment.getStatus())) {
+
+            throw new IllegalArgumentException(
+                    "Appointment is not awaiting payment"
+            );
+        }
+
+        // Prevent the same payment from being assigned twice
+        appointmentRepository
+                .findByStripePaymentIntentId(paymentIntentId)
+                .ifPresent(existing -> {
+
+                    if (existing.getAppointmentId() !=
+                            appointment.getAppointmentId()) {
+
+                        throw new IllegalStateException(
+                                "Payment is already assigned"
+                        );
+                    }
+                });
+
+        // Record successful payment
+        appointment.setStripePaymentIntentId(paymentIntentId);
+        appointment.setPaidAmountCents(session.getAmountTotal());
+
+        appointment.setPaymentDateTime(
+                LocalDateTime.now(ZoneOffset.UTC)
+        );
+
+        appointment.setPaymentStatus("Paid");
+        appointment.setCheckoutExpiresAt(null);
+
+        // The employee must still approve the request
+        appointment.setStatus("Pending");
+
+        appointmentRepository.save(appointment);
+
+        // Send notification only after successful payment
+        notifyCustomer(
+                appointment,
+                "Appointment Request Received",
+                "We have received your payment and appointment "
+                        + "request. Our team will review your "
+                        + "request and notify you of our decision."
+        );
+
+        return appointment;
+    }
+
+    // Releases a reservation after Stripe confirms checkout expired
+    @Transactional
+    public synchronized Appointment expireCheckoutReservation(
+            Session session) {
+
+        if (!isDatabaseEnabled()) {
+
+            throw new IllegalStateException(
+                    "Checkout requires database persistence"
+            );
+        }
+
+        if (session == null ||
+                session.getId() == null ||
+                !Boolean.FALSE.equals(session.getLivemode()) ||
+                !"expired".equals(session.getStatus()) ||
+                !"unpaid".equals(session.getPaymentStatus())) {
+
+            throw new IllegalArgumentException(
+                    "Checkout is not confirmed as expired and unpaid"
+            );
+        }
+
+        Appointment appointment =
+                appointmentRepository
+                        .findByStripeSessionId(session.getId())
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Checkout appointment not found"
+                                )
+                        );
+
+        if ("Awaiting Payment".equalsIgnoreCase(
+                appointment.getStatus()) &&
+                "Unpaid".equalsIgnoreCase(
+                        appointment.getPaymentStatus())) {
+
+            appointment.setStatus("Expired");
+            appointment.setCheckoutExpiresAt(null);
+
+            appointmentRepository.save(appointment);
+        }
+
+        return appointment;
+    }
+
+    // Finds reservations that require expiration checks
+    @Transactional(readOnly = true)
+    public synchronized List<Appointment> getExpiredCheckoutReservations() {
+
+        if (!isDatabaseEnabled()) {
+            return new ArrayList<>();
+        }
+
+        return appointmentRepository
+                .findByStatusAndCheckoutExpiresAtLessThanEqual(
+                        "Awaiting Payment",
+                        LocalDateTime.now(ZoneOffset.UTC)
+                );
     }
 
     // Finds an appointment by ID
@@ -411,7 +775,8 @@ public class AppointmentService {
         // Only active appointments can be edited
         String status = appointment.getStatus();
 
-        if (!availabilityService.blocksAvailability(status)) {
+if (!availabilityService.blocksAvailability(status) ||
+        "Awaiting Payment".equalsIgnoreCase(status)) {
 
             throw new IllegalArgumentException(
                     "Only active appointments can be edited"
@@ -492,6 +857,18 @@ public class AppointmentService {
 
             updatedPrice = calculatedPrice;
         }
+// Prevent changing the price of an already paid appointment
+if ("Paid".equalsIgnoreCase(appointment.getPaymentStatus())) {
+
+    if (!Objects.equals(
+            appointment.getBookedPrice(),
+            updatedPrice)) {
+
+        throw new IllegalArgumentException(
+                "The price of a paid appointment cannot be changed"
+        );
+    }
+}
 
         // Save related information before updating the appointment
         if (isDatabaseEnabled()) {

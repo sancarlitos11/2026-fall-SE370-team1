@@ -5,6 +5,10 @@ import com.autodetailflow.model.User;
 import com.autodetailflow.model.Vehicle;
 import com.autodetailflow.model.DetailingPackage;
 import com.autodetailflow.service.AppointmentService;
+import com.autodetailflow.service.CheckoutService;
+import com.stripe.exception.StripeException;
+import com.stripe.model.checkout.Session;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +27,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
+
+    @Autowired
+private CheckoutService checkoutService;
 
     // Used only when running the in-memory unit tests
     private final AtomicInteger nextId = new AtomicInteger(1);
@@ -668,7 +675,24 @@ public class AppointmentController {
             appointment.setBookedPrice(calculatedPrice);
 
             // Reject overlaps and save the appointment
-            appointmentService.addAppointment(appointment);
+            // Redirect customers to Stripe when payments are enabled
+if (checkoutService != null && checkoutService.isPaymentEnabled()) {
+
+    Session session = checkoutService.startCheckout(appointment);
+
+    response.put("message", "Checkout session created successfully");
+    response.put("paymentRequired", true);
+    response.put("checkoutUrl", session.getUrl());
+    response.put("status", "Awaiting Payment");
+
+    return ResponseEntity.status(HttpStatus.CREATED)
+            .body(response);
+}
+
+// Original booking process when payments are disabled
+appointmentService.addAppointment(appointment);
+
+response.put("paymentRequired", false);
 
             response.put(
                     "message",
@@ -715,13 +739,64 @@ public class AppointmentController {
 
         } catch (IllegalArgumentException error) {
 
-            response.put("message", error.getMessage());
+    response.put("message", error.getMessage());
 
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(response);
-        }
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(response);
+
+} catch (StripeException | IllegalStateException error) {
+
+    response.put("message",
+            "Unable to start online checkout. Please try again later.");
+
+    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+            .body(response);
+}
     }
 
+    // Verifies a completed Stripe payment
+@PostMapping("/payment/verify")
+public ResponseEntity<Map<String, Object>> verifyPayment(
+        @RequestParam("sessionId") String sessionId) {
+
+    Map<String, Object> response = new HashMap<>();
+
+    if (checkoutService == null ||
+            !checkoutService.isPaymentEnabled()) {
+
+        response.put("message", "Online payments are disabled");
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(response);
+    }
+
+    try {
+
+        Appointment appointment =
+                checkoutService.verifyPayment(sessionId);
+
+        response.put("message", "Payment verified successfully");
+        response.put("appointmentId", appointment.getAppointmentId());
+        response.put("status", appointment.getStatus());
+        response.put("paymentStatus", appointment.getPaymentStatus());
+        response.put("price", appointment.getBookedPrice());
+
+        return ResponseEntity.ok(response);
+
+    } catch (IllegalArgumentException | IllegalStateException error) {
+
+        response.put("message", "Unable to verify completed payment");
+
+        return ResponseEntity.badRequest().body(response);
+
+    } catch (StripeException error) {
+
+        response.put("message", "Payment verification is temporarily unavailable");
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(response);
+    }
+}
     // Updates an existing appointment
     @PutMapping("/{id}")
     public ResponseEntity<Map<String, Object>> updateAppointment(

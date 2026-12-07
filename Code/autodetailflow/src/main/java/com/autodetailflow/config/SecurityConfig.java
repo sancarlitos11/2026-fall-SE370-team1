@@ -50,9 +50,11 @@ public class SecurityConfig {
                                 "/api/csrf"
                         ).permitAll()
 
+                        // Customer booking and payment verification
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/appointments"
+                                "/api/appointments",
+                                "/api/appointments/payment/verify"
                         ).permitAll()
 
                         // Employee dashboard

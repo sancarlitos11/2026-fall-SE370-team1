@@ -2084,10 +2084,15 @@ body {
             <span id="detailsAddress" class="details-value"></span>
         </div>
 
-        <div class="details-row">
-            <span class="details-label">Booked Price</span>
-            <span id="detailsPrice" class="details-price"></span>
-        </div>
+      <div class="details-row">
+    <span class="details-label">Booked Price</span>
+    <span id="detailsPrice" class="details-price"></span>
+</div>
+
+<div class="details-row">
+    <span class="details-label">Payment Status</span>
+    <span id="detailsPaymentStatus" class="status"></span>
+</div>
 
     </section>
 
@@ -2963,8 +2968,14 @@ function renderDashboardAppointments(
                 </strong>
 
                 <div class="service-price">
-                    ${escapeHTML(formatPrice(bookedPrice))}
-                </div>
+    ${escapeHTML(formatPrice(bookedPrice))}
+</div>
+
+<div style="margin-top: 6px;">
+    <span class="status ${appointment.paymentStatus === "Paid" ? "confirmed" : "pending"}">
+        ${escapeHTML(appointment.paymentStatus || "Unpaid")}
+    </span>
+</div>
 
                 <div class="service-duration">
                     ${escapeHTML(formatDuration(service.packageDuration))}
@@ -4636,7 +4647,16 @@ function openAppointmentDetails(appointment) {
         appointment.serviceAddress || "Not provided";
 
     document.getElementById("detailsPrice").textContent =
-        formatPrice(appointment.bookedPrice);
+    formatPrice(appointment.bookedPrice);
+
+const paymentBadge = document.getElementById("detailsPaymentStatus");
+
+paymentBadge.textContent = appointment.paymentStatus || "Unpaid";
+
+paymentBadge.className =
+    appointment.paymentStatus === "Paid"
+        ? "status confirmed"
+        : "status pending";
 
     // Appointment schedule
 

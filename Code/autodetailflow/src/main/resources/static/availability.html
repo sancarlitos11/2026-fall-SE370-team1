@@ -3306,7 +3306,28 @@ const response = await fetch("/api/appointments", {
             );
         }
 
-        bookingCompleted = true;
+        // Redirect to Stripe Checkout when payment is required
+if (result.paymentRequired === true) {
+
+    if (!result.checkoutUrl) {
+        throw new Error("Unable to open payment checkout.");
+    }
+
+    const checkoutUrl = new URL(result.checkoutUrl);
+
+    if (checkoutUrl.origin !== "https://checkout.stripe.com") {
+        throw new Error("Invalid checkout URL.");
+    }
+
+    bookingCompleted = true;
+
+    window.location.assign(checkoutUrl.href);
+
+    return;
+}
+
+// Continue normal booking when payments are disabled
+bookingCompleted = true;
 
         const selectedPackage = packages[request.packageId];
 
@@ -3822,6 +3843,156 @@ if (dateInput.value) {
 }
 
 renderBookingCalendar();
+
+// Handle the customer's return from Stripe Checkout
+async function handlePaymentReturn() {
+
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get("payment");
+    const sessionId = params.get("session_id");
+
+    if (!payment) {
+        return;
+    }
+
+    if (payment === "canceled") {
+
+        alert(
+            "Checkout canceled. Your payment was not completed. " +
+            "Your reserved time may remain temporarily unavailable."
+        );
+
+        window.history.replaceState(
+            {}, "", window.location.pathname
+        );
+
+        return;
+    }
+
+    if (payment !== "success" || !sessionId) {
+        return;
+    }
+
+    document.querySelectorAll(".booking-step")
+        .forEach(section => {
+            section.style.display = "none";
+        });
+
+    const paymentNotice = document.createElement("div");
+
+    paymentNotice.className = "section";
+    paymentNotice.setAttribute("role", "status");
+    paymentNotice.textContent = "Verifying your payment...";
+
+    document.body.appendChild(paymentNotice);
+
+    try {
+
+        const csrfResponse = await fetch("/api/csrf", {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (!csrfResponse.ok) {
+            throw new Error("Unable to retrieve security token.");
+        }
+
+        const csrf = await csrfResponse.json();
+
+        const response = await fetch(
+            "/api/appointments/payment/verify?sessionId=" +
+            encodeURIComponent(sessionId),
+            {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    [csrf.headerName]: csrf.token
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.paymentStatus !== "Paid") {
+            throw new Error("Payment verification unsuccessful.");
+        }
+
+        bookingCompleted = true;
+
+        paymentNotice.remove();
+
+        showPaidConfirmation(result);
+
+        window.history.replaceState(
+            {}, "", window.location.pathname
+        );
+
+    } catch (error) {
+
+        paymentNotice.textContent =
+            "We could not verify your payment yet. " +
+            "Please refresh this page to retry. " +
+            "Do not submit another payment.";
+    }
+}
+// Display confirmation after successful payment
+function showPaidConfirmation(result) {
+
+    const confirmation = document.createElement("div");
+
+    confirmation.className = "section";
+
+    confirmation.innerHTML = `
+        <div class="confirmation-header">
+            <div class="confirmation-checkmark">✓</div>
+            <h2>Payment Successful!</h2>
+            <p>Your appointment request has been received.</p>
+            <span class="confirmation-status">
+                Pending Confirmation
+            </span>
+        </div>
+
+        <div class="confirmation-reference">
+            <span>Appointment Reference</span>
+            <p id="paidAppointmentId"></p>
+        </div>
+
+        <div class="confirmation-total">
+            <h3>Total Paid</h3>
+            <strong id="paidAmount"></strong>
+        </div>
+
+        <div class="confirmation-next">
+            <h3>What's Next?</h3>
+            <p>
+                Our team will review your appointment request
+                and contact you regarding confirmation.
+            </p>
+        </div>
+
+        <button type="button"
+                class="primary-button"
+                onclick="window.location.href='/availability.html'">
+            Book Another Appointment
+        </button>
+    `;
+
+    document.body.appendChild(confirmation);
+
+    document.getElementById("paidAppointmentId").textContent =
+        "#" + result.appointmentId;
+
+    document.getElementById("paidAmount").textContent =
+        "$" + Number(result.price).toFixed(2);
+
+    document.getElementById("bookingProgress").style.display = "none";
+    document.getElementById("stepCounter").style.display = "none";
+
+    window.scrollTo(0, 0);
+}
+
+// Check for a Stripe payment return when the page loads
+handlePaymentReturn();
 </script>
 
 </body>

@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Column;
 
 import java.time.LocalDateTime;
 
@@ -35,11 +36,35 @@ public class Appointment {
     // Address where mobile detailing takes place
     private String serviceAddress;
 
-    // Pending, Confirmed, Declined, Scheduled, Completed, Cancelled
+    // Appointment status
     private String status;
 
     // Price quoted when the customer booked
     private Double bookedPrice;
+
+    // Payment status
+    private String paymentStatus;
+
+    // Unique reference for checkout creation and recovery
+    @Column(unique = true, length = 36)
+    private String checkoutReference;
+
+    // Stripe Checkout session identifier
+    @Column(unique = true)
+    private String stripeSessionId;
+
+    // Stripe payment transaction identifier
+    @Column(unique = true)
+    private String stripePaymentIntentId;
+
+    // Actual amount paid in cents
+    private Long paidAmountCents;
+
+    // Date and time when payment was completed
+    private LocalDateTime paymentDateTime;
+
+    // Expiration time for temporary checkout reservation
+    private LocalDateTime checkoutExpiresAt;
 
     // Required by JPA
     protected Appointment() {
@@ -61,6 +86,15 @@ public class Appointment {
         this.serviceAddress = "";
         this.status = "Pending";
         this.bookedPrice = null;
+
+        // Default payment information
+        this.paymentStatus = "Unpaid";
+        this.checkoutReference = null;
+        this.stripeSessionId = null;
+        this.stripePaymentIntentId = null;
+        this.paidAmountCents = null;
+        this.paymentDateTime = null;
+        this.checkoutExpiresAt = null;
     }
 
     // Constructor including service address
@@ -145,5 +179,75 @@ public class Appointment {
 
     public void setBookedPrice(Double bookedPrice) {
         this.bookedPrice = bookedPrice;
+    }
+
+    // Payment getters and setters
+
+    public String getPaymentStatus() {
+
+        // Support appointments created before Stripe integration
+        if (paymentStatus == null || paymentStatus.isBlank()) {
+            return "Unpaid";
+        }
+
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(String paymentStatus) {
+        this.paymentStatus = paymentStatus;
+    }
+
+    public String getCheckoutReference() {
+        return checkoutReference;
+    }
+
+    public void setCheckoutReference(String checkoutReference) {
+        this.checkoutReference = checkoutReference;
+    }
+
+    public String getStripeSessionId() {
+        return stripeSessionId;
+    }
+
+    public void setStripeSessionId(String stripeSessionId) {
+        this.stripeSessionId = stripeSessionId;
+    }
+
+    public String getStripePaymentIntentId() {
+        return stripePaymentIntentId;
+    }
+
+    public void setStripePaymentIntentId(
+            String stripePaymentIntentId) {
+
+        this.stripePaymentIntentId = stripePaymentIntentId;
+    }
+
+    public Long getPaidAmountCents() {
+        return paidAmountCents;
+    }
+
+    public void setPaidAmountCents(Long paidAmountCents) {
+        this.paidAmountCents = paidAmountCents;
+    }
+
+    public LocalDateTime getPaymentDateTime() {
+        return paymentDateTime;
+    }
+
+    public void setPaymentDateTime(
+            LocalDateTime paymentDateTime) {
+
+        this.paymentDateTime = paymentDateTime;
+    }
+
+    public LocalDateTime getCheckoutExpiresAt() {
+        return checkoutExpiresAt;
+    }
+
+    public void setCheckoutExpiresAt(
+            LocalDateTime checkoutExpiresAt) {
+
+        this.checkoutExpiresAt = checkoutExpiresAt;
     }
 }
